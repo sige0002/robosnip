@@ -38,6 +38,8 @@
   const reasons = {
     past_end: "Past end",
     overlap: "Overlapping assignments",
+    clock_tolerance: "Off the frame grid",
+    assignment_order: "Video assignments out of order",
     clock_or_length: "Timing or length mismatch",
   };
   let dataset = examples[0],
@@ -175,6 +177,22 @@
         reasons: [...f.reasons],
         length: pos(f.length) ? f.length : null,
       };
+      if (
+        h.reasons.includes("overlap") &&
+        nat(f.overlap_example) &&
+        f.overlap_example < episodes
+      )
+        h.overlapExample = f.overlap_example;
+      if (
+        h.reasons.includes("clock_tolerance") &&
+        Number.isFinite(f.clock_error_ms) &&
+        f.clock_error_ms >= 0
+      )
+        h.clockError = f.clock_error_ms;
+      if (h.reasons.includes("assignment_order") && Array.isArray(f.order_with))
+        h.orderWith = f.order_with
+          .slice(0, 2)
+          .filter((x) => nat(x) && x < episodes);
       if (f.candidate) {
         const c = f.candidate;
         const nx = table.get(c.path);
@@ -511,7 +529,17 @@
     } else {
       const beyond = h.end > total;
       title.textContent = h.reasons
-        .map((reason) => reasons[reason])
+        .map((reason) => {
+          if (reason === "overlap" && h.overlapExample !== undefined)
+            return "Overlaps episode " + h.overlapExample;
+          if (reason === "clock_tolerance" && h.clockError !== undefined)
+            return (
+              reasons[reason] + " by " + h.clockError.toPrecision(4) + " ms"
+            );
+          if (reason === "assignment_order" && h.orderWith?.length)
+            return reasons[reason] + " with " + h.orderWith.join(", ");
+          return reasons[reason];
+        })
         .join(" · ");
       const max = Math.max(total, h.end, h.first, 1);
       const pct = (n) => ((100 * n) / max).toFixed(4) + "%";

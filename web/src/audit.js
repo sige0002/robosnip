@@ -162,12 +162,12 @@ async function collectIntervals(
 
 function inspect(item) {
   const { runs, camera, path, frames } = item;
-  const overlap = new Set();
+  const overlap = new Map();
   let prior;
   for (const run of runs) {
     if (prior && prior.end > run.first) {
-      overlap.add(prior.episode);
-      overlap.add(run.episode);
+      if (!overlap.has(prior.episode)) overlap.set(prior.episode, run.episode);
+      if (!overlap.has(run.episode)) overlap.set(run.episode, prior.episode);
     }
     if (!prior || run.end > prior.end) prior = run;
   }
@@ -187,6 +187,7 @@ function inspect(item) {
       end,
       video_frames: frames,
     };
+    if (overlap.has(episode)) issue.overlap_example = overlap.get(episode);
     if (reasons.includes("clock_or_length"))
       Object.assign(issue, {
         length,

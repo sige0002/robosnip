@@ -321,6 +321,11 @@ def audit(
 
             exported = _write_overlay(source, reference, meta, evidence, overlay, local_v2=local_v2)
         exclude = sorted({x["episode"] for x in evidence})
+        options = {}
+        if check_layout:
+            options["check_layout"] = True
+        if clock_ms is not None:
+            options["clock_ms"] = clock_ms
         return dict(
             schema="robosnip-audit/1",
             source=source.summary(),
@@ -332,7 +337,6 @@ def audit(
             excluded_episodes=exclude,
             within_header_bounds=sorted(set(range(meta["total_episodes"])) - set(exclude)),
             findings=evidence,
-            check_layout=check_layout,
-            clock_ms=clock_ms,
             files=headers,
+            **options,
         )

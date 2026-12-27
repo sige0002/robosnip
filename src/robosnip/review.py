@@ -128,7 +128,7 @@ def review(
             compared_frames=sum(r["comparison"]["compared"] for r in updates),
             verified_changes=updates,
             original_findings=len(before),
-            **checks,
+            **{k: v for k, v in checks.items() if v is not False and v is not None},
             findings=after,
             excluded_episodes=sorted({r["episode"] for r in after}),
         )
