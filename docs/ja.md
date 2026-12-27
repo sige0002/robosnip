@@ -1,5 +1,22 @@
 # RoboSnip の使い方
 
+## 3台のカメラと操作を一緒に4 Hzで切り出す
+
+[実画像を見比べる](https://sige0002.github.io/robosnip/windows.html)　[CSVで試す・PyTorchで使う](windows.md)　[比較実験](../bench/svo/windows.md)
+
+下のインストール後、`robosnip windows EPISODE --out plan.json` で、指定した全カメラと操作の時刻がそれぞれの先頭から250ミリ秒ごとの目標に収まる8行を探します。許容差は標準で前後50ミリ秒。欠測区間や無効な操作をまたぎません。カメラ間の固定のずれは別途 `timing` で確認してください。
+
+```python
+from robosnip.svo import DroidClips
+
+clips = DroidClips("EPISODE", count=8, step_ms=250, within_ms=50)
+for i, clip in enumerate(clips):
+    print(clip["rows"], clip["rgb"][clips.cameras[0]].shape)
+    print(clips.between(i)["action"]["joint_position"].shape)
+```
+
+画像を間引いても、間に出された操作を両端含めて取得できます。32収録の4,959開始点のうち、操作時刻だけで選ぶと2,858件、全時刻で選ぶと4,069件が条件を満たしました。各時刻の最近傍4候補を毎回比べる方法も同数です。許容差を51ミリ秒にすると操作時刻だけで選ぶ方法との差は40件まで縮みます。開始点には重複があり、学習精度は未検証です。
+
 ## 学習に使った画像が、その操作に対応していたかを確かめる
 
 [DROIDの実例を操作する](https://sige0002.github.io/robosnip/svo.html#25)　[約9.8 MBの再現手順](svo.md#run-a-98-mb-example)　[実測と比較条件](../bench/svo/)

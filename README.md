@@ -13,6 +13,7 @@ Images from [DROID, Khazatsky et al.](https://arxiv.org/abs/2403.12945), [CC BY 
 | What you have | What to run | What you get |
 | --- | --- | --- |
 | Raw DROID SVO and HDF5 | [`svo` and `take`](docs/svo.md) | Matched rows, video with its clock, or both eyes and robot values at a requested time |
+| Several cameras and actions for training | [`windows` and `DroidClips`](docs/windows.md) | Shared rows on a time grid, RGB arrays and every command between images |
 | A LeRobot v3 conversion | [`audit` and `review`](#verify-a-correction-before-using-it) | Out-of-bounds references and candidate fixes checked against original pixels |
 | Training input IDs and observation times | [`timing`](docs/timing.md) | Rows using late or unknown inputs, replacement IDs and the age cost per sensor |
 | A failure to share | [`clip`](#send-a-two-second-reproduction) | A self-contained replay you can open offline |
@@ -38,6 +39,20 @@ robosnip take example --image 16787047:121 --step-ms 250 --count 8 --within-ms 5
 ```
 
 This [offline clip](docs/svo.md#sample-a-clip-on-the-image-clock) uses actual IMAGE times and returns the matching actions. On 24,356 shared starts with a 50 ms tolerance, the exported clock met the time grid on 24,285. The HDF5 prefix met it on 24,198. At 40 ms and 60 ms the counts tied. If you already have a verified image mapping and HDF5 clock, keep them. [See the five-way comparison and assumptions](bench/svo/#eight-images-at-4-hz).
+
+## Which rows should all three cameras use?
+
+[**Switch between real clips**](https://sige0002.github.io/robosnip/windows.html) or [try a CSV with two clocks](docs/windows.md). On 32 DROID recordings, 4,069 of 4,959 starts met the 4 Hz grid within 50 ms on all three cameras and the action clock. Choosing by action time alone kept 2,858. A simple best-of-four rule tied RoboSnip. At 51 ms the gain over action time fell to 40 starts. [See the tolerance sweep and pixel checks](bench/svo/windows.md).
+
+```python
+from robosnip.svo import DroidClips
+
+clips = DroidClips("EPISODE", count=8, step_ms=250, within_ms=50)
+for clip in clips:
+    print(clip["rows"], clip["rgb"][clips.cameras[0]].shape)
+```
+
+This reads the raw episode directly. Use `clips.between(i)` for intervening robot commands or pass `clips` to a PyTorch DataLoader. To save only the row and frame IDs, run `robosnip windows EPISODE --out plan.json`. The grid measures cadence relative to each stream's first selected time. It cannot detect a constant lag.
 
 ## Could the policy have seen those inputs?
 

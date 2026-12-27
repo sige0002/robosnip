@@ -8,6 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from . import window_command
 from .audit import audit
 from .reader import capture
 from .report import check_source, load, trim, unpack, write
@@ -32,6 +33,7 @@ def parser():
     )
     commands = p.add_subparsers(dest="cmd", required=True)
     timing_command.configure(commands)
+    window_command.configure(commands)
     svo_command.configure(commands)
     demo = commands.add_parser("demo", help="generate and cut a synthetic dataset offline")
     clip = commands.add_parser("clip", help="create a self-contained HTML replay")
@@ -151,6 +153,8 @@ def _save_json(path, result):
 
 
 def _run(args):
+    if args.cmd == "windows":
+        return window_command.run(args)
     if args.cmd in {"svo", "take"}:
         return svo_command.run(args)
     if args.cmd == "timing":

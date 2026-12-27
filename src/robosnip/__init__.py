@@ -4,5 +4,16 @@ from .audit import audit
 from .reader import capture
 from .report import check_source, load, trim, unpack, write
 from .review import review
+from .windows import plan_clips
 
-__all__ = ["audit", "capture", "check_source", "load", "review", "trim", "unpack", "write"]
+__all__ = [
+    "audit",
+    "capture",
+    "check_source",
+    "load",
+    "plan_clips",
+    "review",
+    "trim",
+    "unpack",
+    "write",
+]

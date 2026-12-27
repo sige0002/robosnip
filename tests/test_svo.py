@@ -442,3 +442,88 @@ def test_image_grid_agrees_with_linear_nearest_with_dropouts(tmp_path):
                 else:
                     with pytest.raises(ValueError):
                         sample_frames(r, initial, **options)
+
+
+def test_droid_clips_never_pair_shifted_rows_by_number(tmp_path, encoded):
+    import h5py
+
+    from robosnip.svo import DroidClips
+
+    root = tmp_path / "data"
+    root.mkdir()
+    times = [START + i * 50_000_000 for i in range(3)]
+    ms = [x // 1_000_000 for x in times]
+    for serial in [123, 456]:
+        (root / f"{serial}.svo").write_bytes(
+            _pack(times, serial=serial, payload=encoded, footer=serial == 123)
+        )
+    with pytest.raises(ValueError, match="trajectory"):
+        DroidClips(root)
+    h5 = root / "trajectory.h5"
+    _h5(h5, {"123": [ms[1], ms[2], ms[2] + 50], "456": ms, "777": ms})
+    with pytest.raises(ValueError, match="missing"):
+        DroidClips(root)
+    with h5py.File(h5, "a") as h:
+        h["action/joint_position"] = np.arange(21).reshape(3, 7)
+        h["observation/robot_state/status"] = [1, 2, 3]
+    opts = dict(count=2, step_ms=50, within_ms=0, size=(60, 40))
+    dataset = DroidClips(root, **opts)
+    assert len(dataset) == 1 and dataset.omitted_cameras == ("777",)
+    assert dataset.unindexed == ("456",)
+    assert dataset.sample_ids(0) == {"123": [1, 2], "456": [0, 1]}
+    assert dataset.__getitems__([]) == []
+    batch = dataset.__getitems__([0, 0])
+    assert batch[0]["rgb"]["123"].shape == (2, 40, 60, 3)
+    assert batch[0]["clocks_ns"]["123"].tolist() == times[1:]
+    assert batch[1]["clocks_ns"]["456"].tolist() == times[:2]
+    assert dataset.between(0)["sample_offsets"].tolist() == [0, 1]
+    first = dataset[0]
+    streamed = list(dataset)
+    assert len(streamed) == 1
+    for k in ("123", "456"):
+        np.testing.assert_array_equal(batch[1]["rgb"][k], first["rgb"][k])
+        np.testing.assert_array_equal(streamed[0]["rgb"][k], first["rgb"][k])
+        assert not np.shares_memory(batch[0]["rgb"][k], batch[1]["rgb"][k])
+    right = DroidClips(root / "123.svo", trajectory=h5, eye="right", **opts)
+    assert right[0]["rgb"]["123"].shape == (2, 40, 60, 3)
+    assert right[0]["action"]["joint_position"][1].tolist() == list(range(7, 14))
+    out = tmp_path / "index.json"
+    assert (
+        main(
+            [
+                "windows",
+                str(root),
+                "--count",
+                "2",
+                "--step-ms",
+                "50",
+                "--within-ms",
+                "0",
+                "--out",
+                str(out),
+            ]
+        )
+        == 0
+    )
+    assert json.loads(out.read_text())["windows"] == [
+        dict(rows=[0, 1], peak_ns=0, sample_ids=dataset.sample_ids(0))
+    ]
+    assert main(["windows", str(root), "--clock", "bad", "--out", str(tmp_path / "bad")]) == 2
+    for kw in [
+        dict(eye="center"),
+        dict(size=10),
+        dict(size=(0, 1)),
+        dict(size=(2560, 720)),
+        dict(count=True),
+    ]:
+        with pytest.raises(ValueError):
+            DroidClips(root, **kw)
+    for i in [-1, 1]:
+        with pytest.raises(IndexError):
+            dataset[i]
+    with h5py.File(h5, "a") as h:
+        h["action/grip"] = [float("nan"), 0.0, 0.0]
+    with pytest.raises(ValueError, match="changed"):
+        dataset[0]
+    with pytest.raises(ValueError, match="finite"):
+        DroidClips(root, **opts)

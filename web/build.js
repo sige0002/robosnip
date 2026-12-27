@@ -24,6 +24,10 @@ for (const name of [
   await copyFile("site/" + name, "dist/" + name);
 await copyFile("../docs/demo.html", "dist/demo.html");
 await copyFile("../docs/svo.html", "dist/svo.html");
+execFileSync(process.env.PYTHON || "python", [
+  "../bench/svo/viewer.py",
+  "dist/windows.html",
+]);
 await writeFile("dist/licenses.txt", license + "\nhyparquet\n" + notice);
 
 execFileSync(process.env.PYTHON || "python", [

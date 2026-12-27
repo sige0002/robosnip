@@ -1,5 +1,7 @@
 # DROID camera clocks and robot rows
 
+[Three cameras at 4 Hz, pixel checks and loader benchmarks](windows.md)
+
 [Inspect a shifted wrist camera](https://sige0002.github.io/robosnip/svo.html#25) · [Run a 9.8 MB example](../../docs/svo.md) · [Earlier 122-file study and competing readers](METHODS.md)
 
 This study asks three different questions. Which files exist? Can we construct a **new** video with the recorded clock? Would a simple script work just as well?

@@ -7,13 +7,14 @@ import json
 import tempfile
 from pathlib import Path
 
+from .clips import DroidClips
 from .inputs import _inputs, _sha
 from .matching import match, summary
 from .snapshots import sample_frames, take
 from .stream import Frame, Recording, scan
 from .video import export_video, pts
 
-__all__ = ["Frame", "Recording", "export_svo", "sample_frames", "scan", "take"]
+__all__ = ["DroidClips", "Frame", "Recording", "export_svo", "sample_frames", "scan", "take"]
 
 
 def _save_csv(path, rows):
