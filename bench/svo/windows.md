@@ -21,6 +21,8 @@ Of 8,307 robot rows, 7,271 were active and uniquely joined to all cameras. **4,9
 
 ## How robust is that difference?
 
+We repeated the comparison on [32 more recordings](repeat/). The three-camera and policy selection kept 5,188 of 6,010 starts at 50 ms. Policy time alone kept 4,002. The best of four per-step candidates tied at 5,188. At 51 ms the gain over policy time shrank to 45 starts.
+
 **748 of 1,211** additional starts at 50 ms gained at most 1 ms over policy selection. The median improvement was 0.269 ms. At 49 ms the counts were 1,891 and 2,636. At 51 ms they were 4,901 and 4,941. Flooring absolute camera stamps to milliseconds before choosing makes 4,919 starts appear to pass at 50 ms. Only 3,772 of those choices pass when scored on raw timestamps. Use the resolution that matches your input and test your own tolerance. These clips overlap. No downstream training gain has been measured.
 
 The [per-start table](residuals.csv) is in nanoseconds. The [interval sweep](rates.csv) covers seven step sizes at 31 tolerances. The checks beyond the planned 250 ms step and 40, 50 and 60 ms limits were exploratory.
