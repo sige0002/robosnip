@@ -101,3 +101,19 @@ We compared the full [v2.1 left-camera episode](https://huggingface.co/datasets/
 5. Run `robosnip audit ./working-copy --strict --out after.json` and read affected episodes through your training loader. Review the timestamps, action columns, images and tasks before using the copy. Candidate corrections are limited to the video chunk, file, start and end fields. No values in the robot data, video files or statistics are regenerated.
 
 The test script emulates this file substitution using a pinned, read-only remote source. It is intended for the complete overlays above. All experiments used Python 3.12.12, PyAV 19.1.0, PyArrow 27.0.0, Pillow 13.0.0 and NumPy 2.5.5 on Linux arm64. Network counts are accepted response payload, excluding headers and redirects. Public sources and ranges can change availability. See [limits](format.md).
+
+## Independent boundary controls
+
+We compared 315 episode-camera intervals across [wash_pan](https://huggingface.co/datasets/lerobot/aloha_mobile_wash_pan/tree/2d7d8593d81eeec29f5785f21e0a8c92bc78bcc0) and [chair](https://huggingface.co/datasets/lerobot/aloha_mobile_chair/tree/95a969f868bd2179b36dc7a2721697cd49455530). A simple MP4 movie-duration check based on the approach in [LeRobot PR 5051](https://github.com/huggingface/lerobot/pull/5051) flagged the same four assignments as RoboSnip. The short control consumed 275,803 response bytes in 24 requests versus 302,268 bytes in 61 requests in the original header scans. This was an independent implementation of the proposed check. A movie can include longer audio tracks, so movie duration alone may miss a video overrun.
+
+The extra work here is finding the candidate prefix, comparing it with an older recording, and producing a separate reproducible correction. For chair we compared three camera assignments across two episodes. All 7,100 RGB frames matched and all three findings cleared in review. Audit with comparison and review each consumed about 89.45 MB, above the default 64 MiB cap.
+
+```sh
+robosnip audit lerobot/aloha_mobile_chair --max-mib 128 \
+  --revision 95a969f868bd2179b36dc7a2721697cd49455530 \
+  --compare-v2 f9b6dea20df5a03752bed9ded391ba1079046d68 \
+  --overlay chair-fix --out chair.json
+robosnip review lerobot/aloha_mobile_chair chair-fix --max-mib 128 --out chair-report.json
+```
+
+We also copied the four referenced wash_pan MP4 files, the v3 episode table and info file, plus the [v2.1](https://huggingface.co/datasets/lerobot/aloha_mobile_wash_pan/tree/bf9e5e928327b4b99f425eca0b3fe13bf078627d) info and episode 48 overhead video into separate local trees. Local comparison and review made zero network requests, matched all 1,100 frames and produced the same replacement Parquet bytes as the pinned Hub run. The local manifest has a separate schema because the two directories are mutable. This test does not validate unselected pixels, the robot state, or action synchronization.

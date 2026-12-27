@@ -2,7 +2,7 @@
 
 **Find LeRobot episodes that point past the end of a video. Prove where the missing frames went.**
 
-[**Open the browser inspector**](https://sige0002.github.io/robosnip/) · [Scope and measurements](docs/browser.md) · [日本語](docs/ja.md)
+[**Open the browser inspector**](https://sige0002.github.io/robosnip/) · [Verify private recordings offline](#repair-a-private-migration-offline) · [Scope and measurements](docs/browser.md) · [日本語](docs/ja.md)
 
 Paste a public Hugging Face dataset ID, choose a local folder or open an `audit.json`. **Try wash_pan** runs a real scan of the pinned recording. The 63 saved findings are available immediately. Local folder data stays on the device.
 
@@ -69,6 +69,31 @@ Verified 1 change across 1,100 RGB frames. Findings across all cameras 1 -> 0. S
 `proposed/` contains only the changed Parquet table and a manifest. Another reviewer can run the last command to fetch both pins, repeat the pixel comparison, rebuild the proposed file byte for byte and audit every camera with the change in memory. The original stays untouched. A single mismatched frame disqualifies that correction.
 
 [Five recovery checks](docs/evidence.md#five-additional-datasets) cover 13 assignments and 2,687 frames in total, including this ALOHA case. See [how to review an overlay](docs/evidence.md#review-a-proposed-overlay) before testing a separate working copy.
+
+## Repair a private migration offline
+
+If you still have the original v2.1 recording, use two local roots and a new output directory. No Hub account, upload, commit ID or network access is needed. Keep both input trees immutable during the check.
+
+```sh
+robosnip audit ./recording-v3 --local-v2 ./original-v2 --overlay proposed --out audit.json
+robosnip review ./recording-v3 proposed --local-v2 ./original-v2 --out reviewed.json
+```
+
+Both paths come from the caller. A missing path fails locally. A correction is proposed only when **every decoded RGB frame** in a candidate prefix matches the original episode on that camera. The reviewer must supply both roots. Review recomputes RGB evidence and the replacement tables, checks the files in the overlay and repeats all-camera boundary checks in memory. Neither command installs the proposal.
+
+The separate local manifest stores no absolute paths. It records SHA-256 fingerprints for both info files, the original and proposed episode tables, and the sequence of decoded RGB frames with dimensions. Even if both video copies change in the same way, an old proposal will fail review. Coverage is limited to the selected evidence. Store the proposal with a trusted copy of the manifest. The manifest is unsigned.
+
+### Optional ingest checks
+
+```sh
+robosnip audit ./recording-v3 --clock-ms 1 --check-layout --strict --out ingest.json
+```
+
+- `--clock-ms 1` flags an endpoint farther than 1 ms from the nearest nominal frame time, in addition to the usual quarter-frame check. This tests metadata against the declared FPS. It cannot establish which frames your decoder will choose.
+- `--check-layout` checks for reversals in episode order across video files and probes the next sequential metadata shard after the declared count. An extra shard is a metadata error. Enable this only if your writer stores episodes in ascending order. A deliberately reordered dataset can be valid.
+- These Python and CLI checks are opt-in. Repeat them on `review` if required. An overlap report names an example partner so you can investigate both assignments. A flagged pair may contain one correct episode.
+
+On two public datasets, a short duration check also found all four overruns. The [stronger comparison](docs/evidence.md#independent-boundary-controls) covers where a header check suffices, what can be reconstructed, and what a successful review leaves untested.
 
 ## Send a two-second reproduction
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from itertools import islice
+from pathlib import Path
 
 import av
 
@@ -35,9 +36,21 @@ def _digest(source, path, n, fps, *, entire):
     return frames
 
 
-def compare(source, revision, findings, selected, meta):
+def _rgb_identity(frames):
+    # A simultaneous change in both local copies must not validate an old proposal.
+    identity = hashlib.sha256()
+    for (width, height), digest in frames:
+        identity.update(width.to_bytes(8, "little"))
+        identity.update(height.to_bytes(8, "little"))
+        identity.update(digest)
+    return identity.hexdigest()
+
+
+def compare(source, revision, findings, selected, meta, *, local_v2=None):
     """Annotate the requested candidates. A different RGB conversion can give a mismatch."""
-    if source.repo is None:
+    if local_v2 is not None and (source.root is None or revision is not None):
+        raise ValueError("local comparisons need explicit local datasets")
+    if local_v2 is None and source.repo is None:
         raise ValueError("--compare-v2 needs a public Hub dataset")
     entries = [
         e for e in findings if e.get("candidate") and (not selected or e["episode"] in selected)
@@ -47,7 +60,8 @@ def compare(source, revision, findings, selected, meta):
     if not entries:
         raise ValueError("no candidates to compare")
     limit = source.limit
-    with Source(source.repo, revision, limit - source.received) as old:
+    root = Path(local_v2) if local_v2 is not None else source.repo
+    with Source(root, "main" if local_v2 is not None else revision, limit - source.received) as old:
         with old.open("meta/info.json") as stream:
             ref = json.load(stream)
         if (
@@ -74,4 +88,6 @@ def compare(source, revision, findings, selected, meta):
             rec["comparison"] = dict(
                 reference_path=path, compared=n, equal_rgb=same, identical=same == n
             )
+            if local_v2 is not None:
+                rec["comparison"]["rgb_sha256"] = _rgb_identity(before)
         return old.summary()

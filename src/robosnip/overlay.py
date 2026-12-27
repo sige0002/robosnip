@@ -99,8 +99,16 @@ def _patches(source, meta, updates):
         raise ValueError("missing episode metadata while exporting")
 
 
-def _write_overlay(source, reference, meta, findings, output):
-    """Read only pinned files from the current audit, never a user-edited manifest."""
+def _local_info(root: Path) -> str:
+    """Bind the proposal to the input info file without disclosing the local path."""
+    info = (root / "meta/info.json").resolve()
+    if not info.is_relative_to(root.resolve()):
+        raise ValueError("metadata must stay inside the local dataset")
+    return _revision_hash(info.read_bytes())
+
+
+def _write_overlay(source, reference, meta, findings, output, *, local_v2=None):
+    """Read only files from the current audit, never a user-edited manifest."""
     updates = [e for e in findings if e.get("comparison", {}).get("identical")]
     if not updates:
         raise ValueError("no fully matched candidate to export")
@@ -118,6 +126,13 @@ def _write_overlay(source, reference, meta, findings, output):
         changes=updates,
         unresolved=[x for x in findings if x not in updates],
     )
+    if local_v2 is not None:
+        manifest.update(
+            schema="robosnip-local-overlay/1",
+            dataset="local",
+            info_sha256=_local_info(source.root),
+            compared_info_sha256=_local_info(Path(local_v2)),
+        )
     with tempfile.TemporaryDirectory(dir=root.parent) as scratch:
         stage = Path(scratch) / "metadata"
         for entry, result in _patches(source, meta, updates):

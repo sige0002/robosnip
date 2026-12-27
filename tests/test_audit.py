@@ -314,3 +314,92 @@ def test_review_rejects_edits_even_after_rehash(proposal, change, reason):
     manifest.write_text(json.dumps(doc))
     with pytest.raises(ValueError, match=reason):
         review("test/rec", folder)
+
+
+def offline_pair(clone, tmp_path):
+    roll(clone, orphan=True, duplicate=True)
+    info = clone / "meta/info.json"
+    metadata = json.loads(info.read_text())
+    metadata["features"].pop(VIEWS[1])
+    info.write_text(json.dumps(metadata))
+    ref = tmp_path / "original"
+    (ref / "meta").mkdir(parents=True)
+    (ref / "meta/info.json").write_text(
+        json.dumps(
+            dict(
+                codebase_version="v2.1", fps=FPS, total_episodes=2, chunks_size=1000, video_path=V2
+            )
+        )
+    )
+    old = ref / V2.format(video_key=KEY, episode_chunk=0, episode_index=1)
+    old.parent.mkdir(parents=True)
+    _encoded(video(clone, 1))
+    shutil.copyfile(video(clone, 1), old)
+    return ref, old
+
+
+def test_private_local_pair_and_joint_substitution(clone, tmp_path):
+    from robosnip import review
+
+    ref, old = offline_pair(clone, tmp_path)
+    out = tmp_path / "changes"
+    raw = (clone / EPMETA).read_bytes()
+    doc = audit(clone, local_v2=ref, overlay=out)
+    assert doc["source"]["requests"] == doc["reference"]["requests"] == 0
+    assert (clone / EPMETA).read_bytes() == raw
+    assert str(tmp_path) not in (out / "changes.json").read_text()
+    checked = review(clone, out, local_v2=ref)
+    assert checked["compared_frames"] == 103 and checked["findings"] == []
+    with pytest.raises(ValueError, match="local-v2"):
+        review(clone, out)
+    _encoded(old, mismatch=True)
+    with pytest.raises(ValueError, match="pixels differ"):
+        review(clone, out, local_v2=ref)
+    shutil.copyfile(old, video(clone, 1))
+    with pytest.raises(ValueError, match="evidence"):
+        review(clone, out, local_v2=ref)
+
+
+def test_local_cli_metadata_edits_and_paths(clone, tmp_path):
+    ref, _ = offline_pair(clone, tmp_path)
+    dest = tmp_path / "proposal"
+    args = [str(clone), "--local-v2", str(ref)]
+    assert main(["audit", *args, "--overlay", str(dest), "--out", str(tmp_path / "a.json")]) == 0
+    assert (
+        main(["review", str(clone), str(dest), *args[1:], "--out", str(tmp_path / "r.json")]) == 0
+    )
+    (ref / "meta/info.json").write_text("{}")
+    assert (
+        main(["review", str(clone), str(dest), *args[1:], "--out", str(tmp_path / "r2.json")]) == 2
+    )
+    for kwargs in [{"compare_v2": "main"}, {"overlay": ref / "writes"}, {"overlay": clone / "new"}]:
+        with pytest.raises(ValueError):
+            audit(clone, local_v2=ref, **kwargs)
+    for root in ["missing/root", clone]:
+        with pytest.raises(ValueError):
+            audit(root, local_v2=clone)
+
+
+def test_detect_signed_clock_error_and_layout_contracts(clone):
+    path = clone / EPMETA
+    rows = pq.read_table(path).to_pylist()
+    for key in ("from_timestamp", "to_timestamp"):
+        rows[0][PREFIX + key] += 0.005
+    pq.write_table(pa.Table.from_pylist(rows), path)
+    assert audit(clone)["findings"] == []
+    issue = audit(clone, clock_ms=1)["findings"][0]
+    assert issue["clock_error_ms"] == pytest.approx(5)
+    assert issue["reasons"] == ["clock_tolerance"]
+    with pytest.raises(ValueError):
+        audit(clone, clock_ms=float("nan"))
+    for row, begin, end in zip(rows, [84, 0], [103, 84], strict=True):
+        row[PREFIX + "from_timestamp"] = begin / FPS
+        row[PREFIX + "to_timestamp"] = end / FPS
+    pq.write_table(pa.Table.from_pylist(rows), path)
+    assert not audit(clone)["findings"]
+    issues = audit(clone, check_layout=True)["findings"]
+    assert [r["reasons"] for r in issues] == [["assignment_order"]] * 2
+    assert {r["order_with"][0] for r in issues} == {0, 1}
+    shutil.copyfile(path, clone / META.format(chunk_index=0, file_index=1))
+    with pytest.raises(ValueError, match="unexpected metadata"):
+        audit(clone, check_layout=True)

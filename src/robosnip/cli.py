@@ -46,7 +46,7 @@ def parser():
         "--overlay",
         type=Path,
         metavar="DIR",
-        help="write separate metadata for full --compare-v2 matches",
+        help="write separate metadata for full RGB matches",
     )
     lint.add_argument(
         "--compare-v2",
@@ -60,18 +60,33 @@ def parser():
     lint.add_argument(
         "--out", type=Path, default=Path("audit.json"), help="new JSON path (default audit.json)"
     )
-    check = commands.add_parser(
-        "review", help="rebuild an overlay against both Hub pins and rerun every camera check"
-    )
-    check.add_argument("dataset", help="public Hub owner/dataset used to create the overlay")
+    check = commands.add_parser("review", help="rebuild an overlay and rerun every camera check")
+    check.add_argument("dataset", help="local v3 root or public Hub ID used for the overlay")
     check.add_argument("overlay", type=Path, help="review a directory created by audit --overlay")
     check.add_argument("--out", type=Path, default=Path("review.json"), help="new JSON path")
     for command in (lint, check):
+        command.add_argument(
+            "--local-v2",
+            type=Path,
+            metavar="DIR",
+            help="compare two local roots offline using this original v2.1 recording",
+        )
         command.add_argument(
             "--headers",
             choices=["auto", "sparse", "pyav"],
             default="auto",
             help="sample counting method. auto uses small MP4 ranges with PyAV fallback",
+        )
+    for command in (lint, check):
+        command.add_argument(
+            "--clock-ms",
+            type=float,
+            help="also flag start or end times farther than this many ms from the frame grid",
+        )
+        command.add_argument(
+            "--check-layout",
+            action="store_true",
+            help="expect episode-ordered video assignments and probe the next metadata shard",
         )
     lint.add_argument("--strict", action="store_true", help="return 3 when any episode is flagged")
     cut = commands.add_parser(
@@ -138,7 +153,13 @@ def _run(args):
         if args.out.resolve().is_relative_to(args.overlay.resolve()):
             raise ValueError("keep --out separate from the overlay directory")
         result = review(
-            args.dataset, args.overlay, headers=args.headers, max_bytes=args.max_mib * 1024**2
+            args.dataset,
+            args.overlay,
+            headers=args.headers,
+            max_bytes=args.max_mib * 1024**2,
+            local_v2=args.local_v2,
+            check_layout=args.check_layout,
+            clock_ms=args.clock_ms,
         )
         _save_json(args.out, result)
         remaining = len(result["findings"])
@@ -158,6 +179,9 @@ def _run(args):
         result = audit(
             args.dataset,
             compare_v2=args.compare_v2,
+            check_layout=args.check_layout,
+            clock_ms=args.clock_ms,
+            local_v2=args.local_v2,
             overlay=args.overlay,
             headers=args.headers,
             episodes=args.episode,

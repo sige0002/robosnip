@@ -14,7 +14,7 @@ from .reader import META, VIDEO, Document, _index, _metadata, _seconds
 from .source import Source
 
 
-def _intervals(source, meta, fps, cameras, overrides):
+def _intervals(source, meta, fps, cameras, overrides, check_layout):
     fields = ("chunk_index", "file_index", "from_timestamp", "to_timestamp")
     keys = ["episode_index", "length"] + [f"videos/{c}/{k}" for c in cameras for k in fields]
     total = meta["total_episodes"]
@@ -49,6 +49,9 @@ def _intervals(source, meta, fps, cameras, overrides):
                                 length=count,
                                 start_s=lo,
                                 stop_s=hi,
+                                clock_error_ms=max(abs(a - round(a)), abs(b - round(b)))
+                                * 1000
+                                / fps,
                                 on_grid=abs(a - round(a)) <= 0.25
                                 and abs(b - round(b)) <= 0.25
                                 and abs(b - a - count) <= 0.25,
@@ -58,6 +61,28 @@ def _intervals(source, meta, fps, cameras, overrides):
             break
     if len(seen) != total:
         raise ValueError("incomplete episode metadata")
+    if check_layout:
+        next_name = META.format(chunk_index=(i + 1) // group, file_index=(i + 1) % group)
+        try:
+            with source.open(next_name) as extra:
+                extra.read(1)
+        except FileNotFoundError:
+            pass
+        else:
+            raise ValueError(f"unexpected metadata shard after all declared episodes: {next_name}")
+        # Check file order as well as placement within each MP4. This is only
+        # meaningful for a dataset written in increasing episode order.
+        assignments = defaultdict(dict)
+        for (cam, chunk, number), runs in spans.items():
+            for row in runs:
+                assignments[cam][row["episode"]] = ((chunk, number, row["first"]), row)
+        for camera in assignments.values():
+            for ep in range(1, total):
+                prev, left = camera[ep - 1]
+                curr, right = camera[ep]
+                if curr < prev:
+                    left.setdefault("order_with", []).append(ep)
+                    right.setdefault("order_with", []).append(ep - 1)
     return spans
 
 
@@ -95,8 +120,21 @@ def _count(f, path, fps):
         return track.frames
 
 
-def _scan(source, meta, fps, selected, mode, *, overrides=None, counted=()):
-    spans = _intervals(source, meta, fps, selected, overrides or {})
+def _scan(
+    source,
+    meta,
+    fps,
+    selected,
+    mode,
+    *,
+    overrides=None,
+    counted=(),
+    check_layout=False,
+    clock_ms=None,
+):
+    if clock_ms is not None:
+        _seconds(clock_ms, "clock tolerance in milliseconds")
+    spans = _intervals(source, meta, fps, selected, overrides or {}, check_layout)
     cache = {h["path"]: (h["frames"], h["reader"]) for h in counted}
 
     def inspect(path):
@@ -120,17 +158,22 @@ def _scan(source, meta, fps, selected, mode, *, overrides=None, counted=()):
             )
         )
         # A pair of overlapping authored intervals implicates both episodes.
-        overlap = set()
+        overlap = {}
         prior = None
         for run in runs:
             if prior is not None and prior["end"] > run["first"]:
-                overlap.update([prior["episode"], run["episode"]])
+                overlap.setdefault(prior["episode"], run["episode"])
+                overlap.setdefault(run["episode"], prior["episode"])
             if prior is None or run["end"] > prior["end"]:
                 prior = run
         for run in runs:
             reasons = []
             if not run["on_grid"] or run["end"] - run["first"] != run["length"]:
                 reasons.append("clock_or_length")
+            if clock_ms is not None and run["clock_error_ms"] > clock_ms:
+                reasons.append("clock_tolerance")
+            if "order_with" in run:
+                reasons.append("assignment_order")
             if run["episode"] in overlap:
                 reasons.append("overlap")
             if run["end"] > count:
@@ -146,6 +189,12 @@ def _scan(source, meta, fps, selected, mode, *, overrides=None, counted=()):
                 end=run["end"],
                 video_frames=count,
             )
+            if "overlap" in reasons:
+                detail["overlap_example"] = overlap[run["episode"]]
+            if "assignment_order" in reasons:
+                detail["order_with"] = run["order_with"]
+            if "clock_tolerance" in reasons:
+                detail["clock_error_ms"] = run["clock_error_ms"]
             if "clock_or_length" in reasons:
                 detail.update(
                     length=run["length"],
@@ -218,9 +267,12 @@ def audit(
     revision: str = "main",
     max_bytes: int = 64 * 1024**2,
     compare_v2: str | None = None,
+    local_v2: str | Path | None = None,
     episodes: list[int] | None = None,
     overlay: str | Path | None = None,
     headers: str = "auto",
+    check_layout: bool = False,
+    clock_ms: float | None = None,
 ) -> Document:
     """Account for every declared episode on each selected camera.
 
@@ -232,26 +284,42 @@ def audit(
     mode = headers
     if mode not in ("auto", "sparse", "pyav"):
         raise ValueError("headers must be auto, sparse or pyav")
+    if local_v2 is not None:
+        if compare_v2 is not None:
+            raise ValueError("choose either --local-v2 or --compare-v2")
+        dataset = Path(dataset)  # Fail locally even if a missing directory looks like a Hub ID.
+        if not dataset.is_dir() or not Path(local_v2).is_dir():
+            raise ValueError("--local-v2 needs two existing local dataset roots")
+        if Path(local_v2).resolve() == dataset.resolve():
+            raise ValueError("the v3 and v2.1 roots must be different")
+        if overlay is not None and any(
+            Path(overlay).resolve().is_relative_to(path.resolve())
+            for path in (dataset, Path(local_v2))
+        ):
+            raise ValueError("keep the overlay outside both local datasets")
+    requested = bool(compare_v2) or local_v2 is not None
     if overlay is not None:
-        if not compare_v2:
-            raise ValueError("--overlay requires --compare-v2")
+        if not requested:
+            raise ValueError("--overlay requires --compare-v2 or --local-v2")
         if Path(overlay).exists():
             raise FileExistsError(f"{overlay} already exists, choose a new overlay directory")
-    if episodes and not compare_v2:
-        raise ValueError("--episode is only for selecting --compare-v2 candidates")
+    if episodes and not requested:
+        raise ValueError("--episode is only for selecting --compare-v2 or --local-v2 candidates")
     with Source(dataset, revision, max_bytes) as source:
         meta, fps, selected = _metadata(source, cameras)
-        evidence, headers = _scan(source, meta, fps, selected, mode)
+        evidence, headers = _scan(
+            source, meta, fps, selected, mode, check_layout=check_layout, clock_ms=clock_ms
+        )
         reference = None
-        if compare_v2:
+        if requested:
             from .witness import compare
 
-            reference = compare(source, compare_v2, evidence, episodes, meta)
+            reference = compare(source, compare_v2, evidence, episodes, meta, local_v2=local_v2)
         exported = []
         if overlay is not None:
             from .overlay import _write_overlay
 
-            exported = _write_overlay(source, reference, meta, evidence, overlay)
+            exported = _write_overlay(source, reference, meta, evidence, overlay, local_v2=local_v2)
         exclude = sorted({x["episode"] for x in evidence})
         return dict(
             schema="robosnip-audit/1",
@@ -264,5 +332,7 @@ def audit(
             excluded_episodes=exclude,
             within_header_bounds=sorted(set(range(meta["total_episodes"])) - set(exclude)),
             findings=evidence,
+            check_layout=check_layout,
+            clock_ms=clock_ms,
             files=headers,
         )
