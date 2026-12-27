@@ -6,7 +6,7 @@ A LeRobot episode can point past the end of an MP4 even when its timestamps, len
 
 On [Berkeley UR5](docs/evidence.md), RoboSnip found **28 broken references in 1,000 episodes** with 14.43 MB of reads. A separate, larger download confirmed all 2,721 affected frames against v2.1. On [Unitree H1](docs/evidence.md#an-unreferenced-final-file), it found all 500 frames of the last left-camera episode in a file the v3 table never references.
 
-[Download the offline demo](https://github.com/sige0002/robosnip/raw/main/docs/demo.html) · [Reproduce the findings](docs/evidence.md) · [Format and limits](docs/format.md) · [Comparison with other tools](docs/comparison.md)
+[Download the offline demo ZIP](https://github.com/sige0002/robosnip/raw/main/docs/demo.zip) · [Reproduce the findings](docs/evidence.md) · [Format and limits](docs/format.md) · [Comparison with other tools](docs/comparison.md)
 
 ## Check a public dataset in one command
 
@@ -41,7 +41,7 @@ Open `issue.html` offline. The selected frame opens first, with all cameras, the
 
 ![RoboSnip offline demo showing two synthetic views of a block slipping from the gripper at frame 43 and a divergence between action and state.](docs/preview.png)
 
-Reproduce this synthetic example with `robosnip demo`. For your own LeRobot v3 folder, use a frame interval with the end excluded.
+Extract `demo.html` from the ZIP to review a synthetic example without Python. Reproduce it with `robosnip demo`. For your own LeRobot v3 folder, use a frame interval with the end excluded.
 
 ```sh
 robosnip clip ./recording --episode 7 --frames 110:140 --at 124 \

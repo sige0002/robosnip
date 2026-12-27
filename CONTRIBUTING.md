@@ -9,7 +9,7 @@ ruff check .
 ruff format --check .
 ```
 
-If you change the viewer, regenerate `docs/demo.html` with `robosnip demo --out` and a new filename. Check the generated report on a narrow screen and desktop. Step across the selected frame, switch signal channels, download one row, export the CSV and inspect the issue text offline. Replace the example with the reviewed copy. Changes to the template affect verification of old HTML files.
+If you change the viewer, regenerate `docs/demo.html` with `robosnip demo --out` and a new filename. Check the generated report on a narrow screen and desktop. Step across the selected frame, switch signal channels, download one row, export the CSV and inspect the issue text offline. Replace the example with the reviewed copy. Rebuild the archive with `python -m zipfile -c docs/demo.zip docs/demo.html`. Changes to the template affect verification of old HTML files.
 
 A useful bug report gives the tool and decoder versions, a public dataset revision or synthetic fixture, exact episode and frame, command, expected behavior and observed error. Keep private data and credentials out of reports. Never include full datasets, videos or generated overlays in patches.
 
