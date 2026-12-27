@@ -72,6 +72,8 @@ python ../../bench/parity.py
 
 ## Test 4 · Find an incorrect video file
 
+The expanded [19-dataset comparison](headers.md) checks 28,027 camera assignments. It includes six other publishers, two independent MP4 readers, a smaller-block PyAV control and the metadata rules below.
+
 We ran [lerobot-dataset-lint's V001 and V002 rules](https://github.com/easyrider11/lerobot-dataset-lint/blob/e9027fa838b8c3d22b29da7cbdc04b020dac06b8/src/lerobot_lint/checks.py#L158-L176) on the same Berkeley UR5 revision. Both rules together covered 3,000 video assignments across 1,000 episodes. They reported zero findings. The assigned files exist and the declared lengths look plausible. Inspecting the sample counts inside the MP4s exposed 28 misassignments. We then checked the proposed replacements [against v2.1](evidence.md).
 
 ```sh

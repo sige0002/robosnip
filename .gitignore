@@ -12,6 +12,7 @@ out/
 *.mp4
 /*.html
 audit.json
+review.json
 changes.json
 node_modules/
 uv.lock

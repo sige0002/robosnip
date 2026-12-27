@@ -69,14 +69,41 @@ def _patched(raw, updates, fps):
     return result
 
 
+def _patches(source, meta, updates):
+    """Derive each replacement from pinned bytes and newly compared frames."""
+    todo = defaultdict(list)
+    for entry in updates:
+        todo[entry["episode"]].append(entry)
+    group = meta.get("chunks_size", 1000)
+    for i in range(meta["total_episodes"]):
+        name = META.format(chunk_index=i // group, file_index=i % group)
+        with source.open(name) as f:
+            ids = pq.ParquetFile(f).read(columns=["episode_index"]).column(0).to_pylist()
+            relevant = [change for episode in ids for change in todo.pop(episode, [])]
+            if not relevant:
+                continue
+            f.seek(0)
+            original = f.read()
+        result = _patched(original, relevant, meta["fps"])
+        yield (
+            dict(
+                path=name,
+                original_sha256=_revision_hash(original),
+                updated_sha256=_revision_hash(result),
+            ),
+            result,
+        )
+        if not todo:
+            break
+    if todo:
+        raise ValueError("missing episode metadata while exporting")
+
+
 def _write_overlay(source, reference, meta, findings, output):
     """Read only pinned files from the current audit, never a user-edited manifest."""
     updates = [e for e in findings if e.get("comparison", {}).get("identical")]
     if not updates:
         raise ValueError("no fully matched candidate to export")
-    todo = defaultdict(list)
-    for entry in updates:
-        todo[entry["episode"]].append(entry)
     root = Path(output)
     if root.exists():
         raise FileExistsError(f"{root} already exists, choose a new overlay directory")
@@ -86,37 +113,18 @@ def _write_overlay(source, reference, meta, findings, output):
         dataset=source.repo,
         revision=source.revision,
         compared_revision=reference["revision"],
+        pyarrow=pa.__version__,
         files=[],
         changes=updates,
         unresolved=[x for x in findings if x not in updates],
     )
     with tempfile.TemporaryDirectory(dir=root.parent) as scratch:
         stage = Path(scratch) / "metadata"
-        group = meta.get("chunks_size", 1000)
-        for i in range(meta["total_episodes"]):
-            name = META.format(chunk_index=i // group, file_index=i % group)
-            with source.open(name) as f:
-                ids = pq.ParquetFile(f).read(columns=["episode_index"]).column(0).to_pylist()
-                relevant = [change for episode in ids for change in todo.pop(episode, [])]
-                if not relevant:
-                    continue
-                f.seek(0)
-                original = f.read()
-            result = _patched(original, relevant, meta["fps"])
-            output_file = stage / name
+        for entry, result in _patches(source, meta, updates):
+            output_file = stage / entry["path"]
             output_file.parent.mkdir(parents=True, exist_ok=True)
             output_file.write_bytes(result)
-            manifest["files"].append(
-                dict(
-                    path=name,
-                    original_sha256=_revision_hash(original),
-                    updated_sha256=_revision_hash(result),
-                )
-            )
-            if not todo:
-                break
-        if todo:
-            raise ValueError("missing episode metadata while exporting")
+            manifest["files"].append(entry)
         (stage / "changes.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         stage.rename(root)
     return manifest["files"]

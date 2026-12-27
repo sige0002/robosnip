@@ -170,3 +170,147 @@ def test_export_compared_entries_only(clone, tmp_path, monkeypatch):
     assert not miss.exists()
     with pytest.raises(ValueError, match="requires"):
         audit(clone, overlay=miss)
+
+
+def _encoded(path, *, mismatch=False):
+    """Encode deterministic all-intra frames, with a possible last-frame change."""
+    import av
+    from PIL import Image
+
+    with av.open(str(path), "w", format="mp4") as output:
+        stream = output.add_stream("mpeg4", rate=FPS)
+        codec = stream.cctx if hasattr(stream, "cctx") else stream.codec_context
+        codec.width, codec.height, codec.pix_fmt = 64, 64, "yuv420p"
+        codec.gop_size = 1
+        for i in range(103):
+            bright = 255 if mismatch and i == 102 else i
+            frame = av.VideoFrame.from_image(Image.new("RGB", (64, 64), (bright,) * 3))
+            frame.pts = i
+            output.mux(stream.encode(frame))
+        output.mux(stream.encode())
+
+
+@pytest.fixture
+def proposal(clone, tmp_path, monkeypatch):
+    roll(clone, orphan=True, duplicate=True)
+    # Leave one view for the all-camera clean case. The partial test restores the other.
+    info = clone / "meta/info.json"
+    metadata = json.loads(info.read_text())
+    metadata["features"].pop(VIEWS[1])
+    info.write_text(json.dumps(metadata))
+    ref = tmp_path / "previous"
+    (ref / "meta").mkdir(parents=True)
+    (ref / "meta/info.json").write_text(
+        json.dumps(
+            dict(
+                codebase_version="v2.1", fps=FPS, total_episodes=2, chunks_size=1000, video_path=V2
+            )
+        )
+    )
+    ref_cam = ref / V2.format(video_key=KEY, episode_chunk=0, episode_index=1)
+    ref_cam.parent.mkdir(parents=True)
+    _encoded(video(clone, 1))
+    shutil.copyfile(video(clone, 1), ref_cam)
+    current, previous = "a" * 40, "b" * 40
+
+    def virtual_repo(self, name):
+        return ({previous: ref, current: clone}[self.revision] / name).open("rb")
+
+    monkeypatch.setattr(Source, "open", virtual_repo)
+    folder = tmp_path / "overlay"
+    audit("test/rec", revision=current, compare_v2=previous, overlay=folder)
+    return folder, clone, ref_cam
+
+
+def test_review_matches_pins_and_clears_corrected_boundaries(proposal, tmp_path):
+    from robosnip import review
+
+    folder, clone, _ = proposal
+    untouched = (clone / EPMETA).read_bytes()
+    assert main(["review", "test/rec", str(folder), "--out", str(folder / "report")]) == 2
+    assert not (folder / "report").exists()
+    report = tmp_path / "review.json"
+    assert main(["review", "test/rec", str(folder), "--out", str(report)]) == 0
+    verified = json.loads(report.read_text())
+    assert verified == review("test/rec", folder)
+    assert verified["original_findings"] == 1
+    assert verified["compared_frames"] == 103
+    assert verified["findings"] == [] and verified["excluded_episodes"] == []
+    assert (clone / EPMETA).read_bytes() == untouched
+    with pytest.raises(ValueError, match="dataset"):
+        review("other/rec", folder)
+    with pytest.raises(ValueError, match="headers"):
+        review("test/rec", folder, headers="unknown")
+
+
+def test_review_checks_other_cameras_even_when_manifest_omits_them(proposal, tmp_path):
+    folder, clone, _ = proposal
+    info = clone / "meta/info.json"
+    metadata = json.loads(info.read_text())
+    metadata["features"][VIEWS[1]] = metadata["features"][VIEWS[0]]
+    info.write_text(json.dumps(metadata))
+    output = tmp_path / "after.json"
+    assert main(["review", "test/rec", str(folder), "--out", str(output)]) == 3
+    refs = json.loads(output.read_text())["findings"]
+    assert refs and all(r["camera"] == VIEWS[1] for r in refs)
+    assert "length" in refs[0]
+
+
+def test_one_wrong_frame_prevents_export_and_review(proposal, tmp_path):
+    from robosnip import review
+
+    folder, _, ref_cam = proposal
+    _encoded(ref_cam, mismatch=True)
+    kwargs = dict(revision="a" * 40, compare_v2="b" * 40)
+    summary = audit("test/rec", **kwargs)["findings"][0]["comparison"]
+    assert summary["equal_rgb"] == 102 and summary["compared"] == 103
+    assert not summary["identical"]
+    new = tmp_path / "unverified"
+    with pytest.raises(ValueError, match="no fully matched"):
+        audit("test/rec", overlay=new, **kwargs)
+    assert not new.exists()
+    with pytest.raises(ValueError, match="pixels differ"):
+        review("test/rec", folder)
+
+
+@pytest.mark.parametrize(
+    "change,reason",
+    [
+        ("digest", "inventory"),
+        ("extra", "inventory"),
+        ("tracking", "comparison"),
+        ("duplicate", "unique"),
+        ("unpin", "pinned"),
+        ("other_cell", "regenerated"),
+        ("link", "regular files"),
+    ],
+)
+def test_review_rejects_edits_even_after_rehash(proposal, change, reason):
+    import hashlib
+
+    from robosnip import review
+
+    folder, _, _ = proposal
+    manifest = folder / "changes.json"
+    doc = json.loads(manifest.read_text())
+    if change == "digest":
+        doc["files"][0]["original_sha256"] = "0" * 64
+    elif change == "extra":
+        (folder / "unrelated").touch()
+    elif change == "tracking":
+        doc["changes"][0]["comparison"]["equal_rgb"] -= 1
+    elif change == "duplicate":
+        doc["changes"].append(doc["changes"][0])
+    elif change == "unpin":
+        doc["revision"] = "main"
+    elif change == "link":
+        (folder / "link").symlink_to(manifest)
+    else:
+        table = folder / EPMETA
+        rows = pq.read_table(table).to_pylist()
+        rows[0]["tasks"] = ["another recording"]
+        pq.write_table(pa.Table.from_pylist(rows), table)
+        doc["files"][0]["updated_sha256"] = hashlib.sha256(table.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps(doc))
+    with pytest.raises(ValueError, match=reason):
+        review("test/rec", folder)

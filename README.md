@@ -1,35 +1,64 @@
 # RoboSnip
 
-**Check robot datasets before training. Share the exact frame that went wrong.**
+**Find LeRobot episodes that point past the end of a video. Prove where the missing frames went.**
 
-A LeRobot episode can point past the end of an MP4 even when its timestamps, length and file name look right. RoboSnip checks those references on a public Hub revision or a local folder. If the footage moved into the next file, it can compare every frame to an older recording and export corrected metadata separately.
+In [Mobile ALOHA](https://huggingface.co/datasets/lerobot/aloha_mobile_wash_pan/tree/2d7d8593d81eeec29f5785f21e0a8c92bc78bcc0), episode 48 requests 1,100 frames starting exactly where the overhead video ends. The next MP4 starts with 1,100 unclaimed frames. RoboSnip compared them with the original v2.1 recording, matched **all 1,100 RGB frames** and exported a corrected episode table. The neighboring trials are the same length. Both matched **0 of 1,100**.
 
-On [Berkeley UR5](docs/evidence.md), RoboSnip found **28 broken references in 1,000 episodes** with 14.43 MB of reads. A separate, larger download confirmed all 2,721 affected frames against v2.1. On [Unitree H1](docs/evidence.md#an-unreferenced-final-file), it found all 500 frames of the last left-camera episode in a file the v3 table never references.
+Run the initial check on a public Hub revision or a local folder. On the Hub it reads metadata and small video ranges, leaving the training tables untouched. No GPU, PyTorch or robot required.
 
-[Download the offline demo ZIP](https://github.com/sige0002/robosnip/raw/main/docs/demo.zip) · [Reproduce the findings](docs/evidence.md) · [Format and limits](docs/format.md) · [Comparison with other tools](docs/comparison.md)
+| Measured on 13 public datasets with reported boundary problems | Findings | Accepted response data | Requests |
+| --- | ---: | ---: | ---: |
+| Previous PyAV reader | 63 | 74.11 MB | 349 |
+| **RoboSnip with sparse MP4 reads** | **63** | **6.12 MB** | 602 |
 
-## Check a public dataset in one command
+Both readers checked 27,318 camera assignments across 11,527 episodes. **All 13 audits fit a 2 MiB budget per dataset** with the new reader. One fit with PyAV. The extra requests can cost time.
 
-With [uv](https://docs.astral.sh/uv/), start with the small header check. This pins the recording to the revision used in the experiment.
+We also ran [lerobot-dataset-lint's V001 and V002 checks](docs/headers.md#independent-metadata-checks). They reported zero problems. The files exist and the durations declared in the episode tables look right. Reading the MP4 sample counts exposes the overruns.
+
+On six additional community datasets, 26 of 43 videos required PyAV fallback. Both readers flagged two short camera intervals. RoboSnip proposed no replacements for those. **Across all 19 datasets**, accepted data fell from 95.44 MB to 20.03 MB while requests rose from 459 to 861.
+
+[Measurements and pinned datasets](docs/headers.md) · [Recovery evidence](docs/evidence.md) · [Download the offline replay demo](https://github.com/sige0002/robosnip/raw/main/docs/demo.zip) · [Inputs and limits](docs/format.md)
+
+## Catch the broken reference
+
+With [uv](https://docs.astral.sh/uv/), try the pinned ALOHA case with a 1 MiB response budget.
 
 ```sh
 uvx --from git+https://github.com/sige0002/robosnip.git robosnip audit \
-  lerobot/unitreeh1_fold_clothes \
-  --revision a0926b4dd672560fdc4e6c9d1e68cda17631d608
+  lerobot/aloha_mobile_wash_pan \
+  --revision 2d7d8593d81eeec29f5785f21e0a8c92bc78bcc0 --max-mib 1
 ```
 
 ```text
-Flagged 1/38 episodes across 3 videos. 1 finding, 1 possible rollover. See audit.json
-  episode 37 videos/observation.images.cam_left/chunk-000/file-000.mp4 [18500, 19000) of 18500 · past_end
+Hub 143,533 payload bytes in 25 requests including any comparisons
+Flagged 1/50 episodes across 4 videos. 1 finding, 1 possible rollover. See audit.json
+  episode 48 videos/observation.images.cam_high/chunk-000/file-000.mp4 [52800, 53900) of 52800 · past_end
 ```
 
-Use `audit.json` to see exactly which episode and camera exceed a file's frame count. `excluded_episodes` gives a review list. `within_header_bounds` covers only the selected cameras and the checks performed. In CI, add `--strict` to return 3 for findings. No GPU, PyTorch, training environment or robot is required.
+Use `audit.json` to locate the episode, camera, file and proposed alternative. `excluded_episodes` lists issues for review. `within_header_bounds` covers only the selected views and the checks performed. Add `--strict` in CI to exit 3 on findings. Use `--headers pyav` if request count matters more than payload size.
 
-For repeated use, install once with Python 3.10 or later.
+## Verify a correction before using it
+
+When a corresponding v2.1 snapshot exists in the same public repository, compare **every frame** before exporting any changes. After installation, the audit and the independent review below each read roughly 25 MB. Use a new output path for each run.
 
 ```sh
 python -m pip install git+https://github.com/sige0002/robosnip.git
+
+robosnip audit lerobot/aloha_mobile_wash_pan \
+  --revision 2d7d8593d81eeec29f5785f21e0a8c92bc78bcc0 \
+  --compare-v2 bf9e5e928327b4b99f425eca0b3fe13bf078627d \
+  --out compared.json --overlay proposed
+
+robosnip review lerobot/aloha_mobile_wash_pan proposed --out reviewed.json
 ```
+
+```text
+Verified 1 change across 1,100 RGB frames. Findings across all cameras 1 -> 0. See reviewed.json
+```
+
+`proposed/` contains only the changed Parquet table and a manifest. Another reviewer can run the last command to fetch both pins, repeat the pixel comparison, rebuild the proposed file byte for byte and audit every camera with the change in memory. The original stays untouched. A single mismatched frame disqualifies that correction.
+
+[Five recovery checks](docs/evidence.md#five-additional-datasets) cover 13 assignments and 2,687 frames in total, including this ALOHA case. See [how to review an overlay](docs/evidence.md#review-a-proposed-overlay) before testing a separate working copy.
 
 ## Send a two-second reproduction
 
@@ -60,26 +89,13 @@ robosnip unpack minimal.html --out extracted
 
 `unpack` writes `rows.csv`, `clip.json` and numbered WebP or PNG images. To compare a file to the original recording, run `robosnip verify issue.html --against lerobot/svla_so101_pickplace`. The plain check validates a checksum and the installed viewer template. It does not establish who created the file.
 
-## Recover a misplaced recording
-
-When you have the corresponding v2.1 recording on the same public Hub dataset, request an explicit comparison. This example reads about 28 MB with the pinned inputs.
-
-```sh
-robosnip audit lerobot/unitreeh1_fold_clothes \
-  --revision a0926b4dd672560fdc4e6c9d1e68cda17631d608 \
-  --compare-v2 b10c5b7117ff3f4a00aeb190bcfc096c90dd8d71 \
-  --out checked.json --overlay proposed
-```
-
-The output contains a review manifest and only the affected episode Parquet tables. Only a full decoded RGB match qualifies. The original remains unchanged. [Review the patch and test a copy](docs/evidence.md#review-a-proposed-overlay) before relying on it. Header checks alone cannot identify the contents of a video.
-
 ## When to use it
 
 | Task | Tool |
 | --- | --- |
 | Browse a full Hub episode in a browser | [LeRobot Dataset Visualizer](https://huggingface.co/docs/lerobot/using_dataset_tools#explore-a-dataset-in-the-browser) |
 | Keep a compact H.264 replay of the whole episode with annotations | [Robot Reel](https://github.com/noteflowai/robot-reel/blob/main/docs/lerobot.md) |
-| Verify a video boundary before downloading training shards, or send only frames 90–100 in one file | RoboSnip |
+| Locate an out-of-range video reference, verify a fix or send only frames 90–100 in one file | RoboSnip |
 | Score broad dataset quality and metadata issues | [lerobot-dataset-lint](https://github.com/easyrider11/lerobot-dataset-lint) |
 
 [Controlled comparisons](docs/comparison.md) include cases where Robot Reel produced smaller output and the official JS reader used fewer requests.

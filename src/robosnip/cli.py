@@ -11,6 +11,7 @@ from pathlib import Path
 from .audit import audit
 from .reader import capture
 from .report import check_source, load, trim, unpack, write
+from .review import review
 
 
 def _interval(value: str):
@@ -25,7 +26,7 @@ def _interval(value: str):
 
 def parser():
     p = argparse.ArgumentParser(
-        prog="robosnip", description="Take a few frames of a robot log with you."
+        prog="robosnip", description="Check LeRobot video assignments and extract offline replays."
     )
     commands = p.add_subparsers(dest="cmd", required=True)
     demo = commands.add_parser("demo", help="generate and cut a synthetic dataset offline")
@@ -59,6 +60,19 @@ def parser():
     lint.add_argument(
         "--out", type=Path, default=Path("audit.json"), help="new JSON path (default audit.json)"
     )
+    check = commands.add_parser(
+        "review", help="rebuild an overlay against both Hub pins and rerun every camera check"
+    )
+    check.add_argument("dataset", help="public Hub owner/dataset used to create the overlay")
+    check.add_argument("overlay", type=Path, help="review a directory created by audit --overlay")
+    check.add_argument("--out", type=Path, default=Path("review.json"), help="new JSON path")
+    for command in (lint, check):
+        command.add_argument(
+            "--headers",
+            choices=["auto", "sparse", "pyav"],
+            default="auto",
+            help="sample counting method. auto uses small MP4 ranges with PyAV fallback",
+        )
     lint.add_argument("--strict", action="store_true", help="return 3 when any episode is flagged")
     cut = commands.add_parser(
         "trim", help="make a smaller clip offline without the original dataset"
@@ -97,16 +111,44 @@ def parser():
             default=Path("robosnip.html"),
             help="new HTML path (default robosnip.html)",
         )
-    for target in (clip, verify, lint):
+    for target in (clip, verify, lint, check):
         target.add_argument(
             "--max-mib", type=int, default=64, help="limit accepted Hub payload (default 64 MiB)"
         )
     return p
 
 
+def _save_json(path, result):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump(result, stream, indent=2, allow_nan=False)
+        stream.write("\n")
+    source = result["source"]
+    if source["received_bytes"]:
+        reference = result.get("reference") or {}
+        size = source["received_bytes"] + reference.get("received_bytes", 0)
+        calls = source["requests"] + reference.get("requests", 0)
+        print(f"Hub {size:,} payload bytes in {calls:,} requests including any comparisons")
+
+
 def _run(args):
     if args.cmd in {"demo", "clip", "trim", "unpack", "audit"} and args.out.exists():
         raise FileExistsError(f"{args.out} already exists, choose a new --out")
+    if args.cmd == "review":
+        if args.out.resolve().is_relative_to(args.overlay.resolve()):
+            raise ValueError("keep --out separate from the overlay directory")
+        result = review(
+            args.dataset, args.overlay, headers=args.headers, max_bytes=args.max_mib * 1024**2
+        )
+        _save_json(args.out, result)
+        remaining = len(result["findings"])
+        changes = len(result["verified_changes"])
+        print(
+            f"Verified {changes} change{'s' if changes != 1 else ''} across "
+            f"{result['compared_frames']:,} RGB frames. "
+            f"Findings across all cameras {result['original_findings']} -> {remaining}. See {args.out}"
+        )
+        return 3 if remaining else 0
     if args.cmd == "audit":
         if args.overlay is not None and (
             args.out.resolve() == args.overlay.resolve()
@@ -117,15 +159,13 @@ def _run(args):
             args.dataset,
             compare_v2=args.compare_v2,
             overlay=args.overlay,
+            headers=args.headers,
             episodes=args.episode,
             revision=args.revision,
             cameras=args.camera,
             max_bytes=args.max_mib * 1024**2,
         )
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        with args.out.open("x", encoding="utf-8") as stream:
-            json.dump(result, stream, indent=2, allow_nan=False)
-            stream.write("\n")
+        _save_json(args.out, result)
         total, found = result["total_episodes"], result["findings"]
         rollovers = sum("candidate" in x for x in found)
         print(
@@ -140,7 +180,9 @@ def _run(args):
             )
         if args.overlay is not None:
             print(
-                f"Wrote {len(result['overlay'])} corrected table(s) and changes.json in {args.overlay}. Original data unchanged."
+                f"Wrote {len(result['overlay'])} corrected episode "
+                f"table{'s' if len(result['overlay']) != 1 else ''} and changes.json in {args.overlay}. "
+                "Original data unchanged."
             )
         for rec in found[:3]:
             print(

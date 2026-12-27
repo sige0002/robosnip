@@ -187,3 +187,17 @@ def test_video_errors_surface_once_outside_decoder(monkeypatch):
             assert stream.read(6) == b""
             assert stream.seek(0) == -1
         assert src.received == 5 and len(calls) == 1
+
+
+def test_tiny_header_budget_and_fallback_accounting(monkeypatch, dataset):
+    calls = connection(monkeypatch, dataset)
+    result = audit("test/data", headers="sparse")
+    ranges = [(i, j) for _, path, i, j in calls if path.endswith(".mp4")]
+    assert ranges and max(j - i + 1 for i, j in ranges) <= 1024
+    total = result["source"]["received_bytes"]
+    assert total == sum(f["bytes"] for f in result["source"]["files"].values())
+    assert audit("test/data", max_bytes=total)["files"] == result["files"]
+    with pytest.raises(ValueError, match="budget"):
+        audit("test/data", max_bytes=total - 1)
+    with pytest.raises(ValueError, match="budget"):
+        audit("test/data", headers="pyav", max_bytes=total)

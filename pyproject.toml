@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "robosnip"
-version = "0.1.0"
-description = "Make a frame-addressable offline robot replay from a few seconds of a LeRobot dataset."
+version = "0.2.0"
+description = "Find broken LeRobot video references, verify corrections against earlier recordings and share offline clips."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

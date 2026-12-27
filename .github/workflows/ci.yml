@@ -1,5 +1,5 @@
 name: CI
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 
@@ -25,6 +25,8 @@ jobs:
           python -m build
           python -m pip install dist/*.whl pytest pytest-cov
           python -m pytest -q --cov=robosnip --cov-fail-under=88
+          robosnip audit --help
+          robosnip review --help
           robosnip demo --out generated.html
           robosnip verify generated.html
           robosnip verify docs/demo.html
@@ -36,3 +38,25 @@ jobs:
           python -m pip install ruff==0.17.8
           ruff check .
           ruff format --check .
+
+  live-review:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install .
+          python bench/recovery.py --repo lerobot/taco_play --out proof
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path("proof/taco_play.json").read_text())
+          assert r["original_findings"] == 1 and r["compared_frames"] == 66
+          assert r["verified_changes"][0]["episode"] == 2142 and not r["findings"]
+          PY

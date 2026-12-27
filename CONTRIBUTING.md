@@ -1,6 +1,6 @@
 # Contributing
 
-Use an isolated Python 3.10+ environment. The unit suite generates its own MP4s and Parquet files. It requires no network, token, GPU, dataset cache or robot.
+Use an isolated Python 3.10+ environment. The unit suite generates its own MP4s and Parquet files. It checks independent sample counts, a last-frame pixel mismatch and tampered overlays. It requires no network, token, GPU, dataset cache or robot.
 
 ```sh
 python -m pip install -e '.[test]'
@@ -14,3 +14,6 @@ If you change the viewer, regenerate `docs/demo.html` with `robosnip demo --out`
 A useful bug report gives the tool and decoder versions, a public dataset revision or synthetic fixture, exact episode and frame, command, expected behavior and observed error. Keep private data and credentials out of reports. Never include full datasets, videos or generated overlays in patches.
 
 [Reproduce the public audits](docs/evidence.md) and [compare tools](docs/comparison.md) only when network access and the documented downloads are appropriate.
+
+
+The optional manual CI run also tests a real TACO Play correction against two public pins. It reads about 16 MB of Hub response data. Normal pushes and pull requests use the offline suite.

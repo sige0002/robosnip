@@ -3,5 +3,6 @@
 from .audit import audit
 from .reader import capture
 from .report import check_source, load, trim, unpack, write
+from .review import review
 
-__all__ = ["audit", "capture", "check_source", "load", "trim", "unpack", "write"]
+__all__ = ["audit", "capture", "check_source", "load", "review", "trim", "unpack", "write"]
