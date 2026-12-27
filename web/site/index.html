@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f5f7f9" />
+    <title>RoboSnip · LeRobot video inspector</title>
+    <meta
+      name="description"
+      content="See when a LeRobot episode points past an MP4, inspect the next file and check the evidence for a correction. Explore 63 public findings or open a local audit."
+    />
+    <link rel="icon" type="image/svg+xml" href="./mark.svg" />
+    <link rel="stylesheet" href="./inspector.css" />
+    <script src="./cases.js" defer></script>
+    <script src="./app.js" defer></script>
+    <script src="local.js" defer></script>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path
+          d="M4 15v4c0 1 .8 2 2 2h12a2 2 0 0 0 2-2v-4M12 16V3M6 9l6-6 6 6"
+        />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
+        <path d="m10 9 5 3-5 3z" fill="currentColor" />
+      </symbol>
+      <symbol id="i-github" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .9a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.15.68-3.82-1.34-3.82-1.34-.53-1.31-1.27-1.66-1.27-1.66-1.03-.69.08-.67.08-.67 1.13.08 1.73 1.17 1.73 1.17 1.02 1.72 2.68 1.22 3.33.93.1-.73.39-1.22.72-1.5-2.52-.29-5.16-1.26-5.16-5.58 0-1.23.44-2.24 1.16-3.02-.12-.28-.5-1.44.11-2.99 0 0 .95-.3 3.1 1.16a10.77 10.77 0 0 1 5.66 0c2.16-1.46 3.1-1.16 3.1-1.16.61 1.55.23 2.71.11 3 .72.77 1.16 1.78 1.16 3 0 4.34-2.65 5.31-5.17 5.6.4.34.76 1.02.76 2.08v3.08c0 .3.2.64.78.54A11.2 11.2 0 0 0 12 .9Z"
+        />
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path
+          d="m9 15 6-6m-5 1 4-4a4 4 0 1 1 5.7 5.7L16 15m-2-1-4 4a4 4 0 0 1-5.7-5.7L8 9"
+        />
+      </symbol>
+      <symbol id="i-left" viewBox="0 0 24 24">
+        <path d="m15 6-6 6 6 6" />
+      </symbol>
+      <symbol id="i-right" viewBox="0 0 24 24">
+        <path d="m9 6 6 6-6 6" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14m-6-6 6 6-6 6" />
+      </symbol>
+      <symbol id="i-external" viewBox="0 0 24 24">
+        <path d="M5 19 19 5M6 5h13v13" />
+      </symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24">
+        <rect x="2" y="6" width="14" height="12" rx="2" />
+        <path d="m16 10 6-3v10l-6-3" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12 5 5 9-10" />
+      </symbol>
+      <symbol id="i-code" viewBox="0 0 24 24">
+        <path d="m4 6 6 6-6 6m9 0h7" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 16v-4m0-4h.01" />
+      </symbol>
+      <symbol id="i-dataset" viewBox="0 0 24 24">
+        <path d="m3 7 9-4 9 4-9 4-9-4Zm0 5 9 4 9-4M3 17l9 4 9-4" />
+      </symbol>
+      <symbol id="i-film" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M8 3v18M16 3v18M3 8h5m8 0h5M3 16h5m8 0h5M8 12h8" />
+      </symbol>
+    </svg>
+    <header class="mast">
+      <div class="shell mast-inner">
+        <a class="brand" href="#wash-pan/48/cam_high" aria-label="RoboSnip home"
+          ><img src="./mark.svg" alt="" width="34" height="34" />RoboSnip</a
+        >
+        <span class="tagline">LeRobot video inspector</span>
+        <nav class="mast-tools" aria-label="Tools">
+          <a
+            href="./demo.html"
+            target="_blank"
+            rel="noopener"
+            class="plain-link"
+            aria-label="Open synthetic replay demo"
+            ><svg class="ic"><use href="#i-play" /></svg
+            ><span>Replay demo</span></a
+          >
+          <a
+            href="https://github.com/sige0002/robosnip"
+            class="plain-link"
+            target="_blank"
+            rel="noopener"
+            aria-label="RoboSnip on GitHub"
+            ><svg class="ic"><use href="#i-github" /></svg
+            ><span>GitHub</span></a
+          >
+          <button
+            type="button"
+            id="open-audit"
+            class="btn btn-dark"
+            title="Open or drop a local RoboSnip audit.json. It stays on your device."
+          >
+            <svg class="ic"><use href="#i-upload" /></svg>Open audit.json
+          </button>
+          <input
+            hidden
+            id="audit-file"
+            type="file"
+            accept=".json,application/json"
+          />
+        </nav>
+      </div>
+    </header>
+    <div class="shell">
+      <div id="local-audit-slot"></div>
+      <div id="import-error" role="alert" hidden></div>
+      <noscript>Enable JavaScript to explore the audit examples.</noscript>
+      <main class="workspace">
+        <aside class="sidebar">
+          <div class="library panel">
+            <div class="library-caption">
+              <svg class="ic"><use href="#i-dataset" /></svg>Public examples
+            </div>
+            <p class="library-summary">13 datasets · 63 findings</p>
+            <nav id="datasets" aria-label="Public datasets"></nav>
+            <div class="library-footer">
+              Each finding is one episode and camera. These datasets were
+              selected for known issues.
+              <a
+                href="https://github.com/sige0002/robosnip/blob/main/docs/headers.md"
+                target="_blank"
+                rel="noopener"
+                >How we checked them
+                <svg class="ic"><use href="#i-external" /></svg
+              ></a>
+            </div>
+          </div>
+          <button hidden type="button" id="local-sidebar" class="btn">
+            Return to local audit
+          </button>
+        </aside>
+        <section id="inspector" aria-labelledby="dataset-title">
+          <div id="picker" class="picker">
+            <div class="dataset-main">
+              <h1 id="dataset-title"></h1>
+              <div class="mobile-picker">
+                <select
+                  aria-label="Choose a dataset"
+                  id="dataset-mobile"
+                ></select
+                ><svg class="ic"><use href="#i-down" /></svg>
+              </div>
+            </div>
+            <div class="case-actions">
+              <button
+                type="button"
+                class="btn"
+                id="share"
+                aria-label="Copy link to this finding"
+              >
+                <svg class="ic"><use href="#i-link" /></svg
+                ><span>Copy link</span>
+              </button>
+              <div id="paging" class="paging">
+                <button id="prev" type="button" aria-label="Previous finding">
+                  <svg class="ic"><use href="#i-left" /></svg>
+                </button>
+                <span id="ordinal"></span>
+                <button id="next" type="button" aria-label="Next finding">
+                  <svg class="ic"><use href="#i-right" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="provenance" class="provenance"></div>
+          <div id="findings" class="diagram">
+            <div class="diagram-top">
+              <div class="case-id">
+                <label class="select-hit"
+                  ><select
+                    id="finding"
+                    aria-label="Choose episode and camera"
+                  ></select
+                  ><svg class="ic"><use href="#i-down" /></svg
+                ></label>
+                <span id="rate"></span>
+              </div>
+              <div class="units" role="group" aria-label="Timeline units">
+                <button id="frames" type="button" aria-pressed="true">
+                  Frames</button
+                ><button id="seconds" type="button" aria-pressed="false">
+                  Seconds
+                </button>
+              </div>
+            </div>
+            <h2 id="finding-title"></h2>
+            <div
+              id="drawing"
+              aria-label="Video file boundaries. Intervals exclude the end value. The surrounding footage is cropped to show the boundary."
+              title="Ends are exclusive. Only the boundary is shown. Select a position inside either highlighted interval."
+            ></div>
+            <div id="scrubber" class="scrubber">
+              <label for="offset" id="offset-label"></label>
+              <input
+                id="offset"
+                type="range"
+                value="0"
+                min="0"
+                max="1099"
+                aria-label="Inspect an episode frame"
+              />
+              <output id="mapping" for="offset"></output>
+            </div>
+          </div>
+          <div id="clean" class="panel" hidden></div>
+          <section class="panel proof" id="evidence"></section>
+          <section class="panel commands" id="commands">
+            <div class="command-head">
+              <h2>
+                <svg class="ic"><use href="#i-code" /></svg>Reproduce
+              </h2>
+              <div
+                id="steps"
+                class="units"
+                role="group"
+                aria-label="Choose a command"
+              ></div>
+            </div>
+            <p id="command-note"></p>
+            <div class="terminal">
+              <pre id="command"></pre>
+              <button id="copy-command" type="button" class="btn">
+                <svg class="ic"><use href="#i-copy" /></svg>Copy
+              </button>
+            </div>
+          </section>
+          <footer class="bottom">
+            <span
+              ><svg class="ic"><use href="#i-lock" /></svg>Reports stay in this
+              browser.</span
+            >
+            <a href="./demo.html" target="_blank" rel="noopener"
+              >Synthetic replay <svg class="ic"><use href="#i-external" /></svg
+            ></a>
+            <a
+              href="https://github.com/sige0002/robosnip/blob/main/docs/evidence.md"
+              target="_blank"
+              rel="noopener"
+              >Evidence notes <svg class="ic"><use href="#i-external" /></svg
+            ></a>
+          </footer>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div id="drop" hidden>
+      <strong>Open a local audit.json</strong
+      ><span>The report stays on this device.</span>
+    </div>
+  </body>
+</html>

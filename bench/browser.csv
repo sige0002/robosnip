@@ -1,0 +1,14 @@
+repo,revision,episodes,assignments,files,findings,accepted_bytes,fetch_calls
+lerobot/berkeley_autolab_ur5,c4e26a697fc4c04776b0558f83e563d14be0109f,1000,3000,31,28,823428,187
+lerobot/unitreeh1_fold_clothes,a0926b4dd672560fdc4e6c9d1e68cda17631d608,38,76,3,1,137486,19
+lerobot/aloha_mobile_chair,95a969f868bd2179b36dc7a2721697cd49455530,55,165,6,3,158735,36
+lerobot/aloha_mobile_wash_pan,2d7d8593d81eeec29f5785f21e0a8c92bc78bcc0,50,150,4,1,143533,25
+lerobot/aloha_mobile_wipe_wine,b57bde2a10c343cbc2be9a0052f126854c4bb091,50,150,4,1,144513,25
+lerobot/aloha_static_coffee_new,a6e434c083dbd1e69e195c2f77ecd0a99948378b,50,200,5,1,161927,32
+lerobot/austin_sailor_dataset,50985d8a1cdbe136ddc59e7ad91d1a2c30e412d1,240,480,3,1,220861,20
+lerobot/berkeley_rpt,692eff9f1d091c33bfad88d77bf0094a14e6fc76,908,908,3,2,640986,20
+lerobot/stanford_hydra_dataset,ff06383708a1df7f38c21ec960a286ca6d0b7e7e,570,1140,7,5,466463,44
+lerobot/stanford_robocook,49337d0171892cd88207d77c2c9409a474993e2b,2460,9840,11,7,1930498,65
+lerobot/taco_play,15f69c9346a10fa5e9a93f0460febd86d3450206,3603,7206,3,1,2211086,20
+lerobot/toto,51f5a8dc59fe2888f53b938ecc7142980543129e,1003,1003,11,10,698889,68
+lerobot/utaustin_mutex,a880eaeec88c6fcb6cd75e24ecf78f56fa96e559,1500,3000,4,2,1007852,26

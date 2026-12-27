@@ -2,6 +2,12 @@
 
 **Find LeRobot episodes that point past the end of a video. Prove where the missing frames went.**
 
+[**Open the browser inspector**](https://sige0002.github.io/robosnip/) · [Scope and measurements](docs/browser.md) · [日本語](docs/ja.md)
+
+Paste a public Hugging Face dataset ID, choose a local folder or open an `audit.json`. **Try wash_pan** runs a real scan of the pinned recording. The 63 saved findings are available immediately. Local folder data stays on the device.
+
+[![RoboSnip shows a 1,100-frame overrun, the same unclaimed prefix in the next MP4 and independent RGB comparison evidence.](docs/inspector.png)](https://sige0002.github.io/robosnip/)
+
 In [Mobile ALOHA](https://huggingface.co/datasets/lerobot/aloha_mobile_wash_pan/tree/2d7d8593d81eeec29f5785f21e0a8c92bc78bcc0), episode 48 requests 1,100 frames starting exactly where the overhead video ends. The next MP4 starts with 1,100 unclaimed frames. RoboSnip compared them with the original v2.1 recording, matched **all 1,100 RGB frames** and exported a corrected episode table. The neighboring trials are the same length. Both matched **0 of 1,100**.
 
 Run the initial check on a public Hub revision or a local folder. On the Hub it reads metadata and small video ranges, leaving the training tables untouched. No GPU, PyTorch or robot required.
@@ -11,7 +17,9 @@ Run the initial check on a public Hub revision or a local folder. On the Hub it 
 | Previous PyAV reader | 63 | 74.11 MB | 349 |
 | **RoboSnip with sparse MP4 reads** | **63** | **6.12 MB** | 602 |
 
-Both readers checked 27,318 camera assignments across 11,527 episodes. **All 13 audits fit a 2 MiB budget per dataset** with the new reader. One fit with PyAV. The extra requests can cost time.
+The browser scanner confirmed the same 63 findings with 8.75 MB in 587 fetches. It reads whole episode metadata shards and supports a narrower range of MP4 layouts. Use the CLI for pixel comparison and corrections.
+
+Both Python readers checked 27,318 camera assignments across 11,527 episodes. **All 13 audits fit a 2 MiB budget per dataset** with the new reader. One fit with PyAV. The extra requests can cost time.
 
 We also ran [lerobot-dataset-lint's V001 and V002 checks](docs/headers.md#independent-metadata-checks). They reported zero problems. The files exist and the durations declared in the episode tables look right. Reading the MP4 sample counts exposes the overruns.
 
