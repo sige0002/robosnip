@@ -10,6 +10,16 @@ Paste a public Hugging Face dataset ID, choose a local folder or open an `audit.
 
 In [Mobile ALOHA](https://huggingface.co/datasets/lerobot/aloha_mobile_wash_pan/tree/2d7d8593d81eeec29f5785f21e0a8c92bc78bcc0), episode 48 requests 1,100 frames starting exactly where the overhead video ends. The next MP4 starts with 1,100 unclaimed frames. RoboSnip compared them with the original v2.1 recording, matched **all 1,100 RGB frames** and exported a corrected episode table. The neighboring trials are the same length. Both matched **0 of 1,100**.
 
+## Testing all 63 candidate corrections
+
+On these [13 datasets with known boundary problems](docs/evidence.md#all-13-recordings), a short duration check found the same **63** assignments in 27,318. Guessing the start of the next MP4 also selected the right file and length in all 63 cases. That rule is cheaper when all you want is a list of likely overruns.
+
+RoboSnip checked the guesses against the original v2.1 camera recordings, matched **24,491 / 24,491 RGB frames**, wrote separate Parquet corrections and repeated the comparisons from fresh reads. The proposed metadata left **zero** reported interval violations. In 56 cases we could try another episode of exactly the same length from the same camera. **0 / 56** alternative episodes matched in full. Seven had no eligible alternative.
+
+These datasets were selected for known failures. This result cannot estimate their prevalence or establish correct labels. A full pixel check takes more data. The 13 header scans used 6.12 MB together, while comparing every proposal and then reviewing it used about **2.49 GB**. See [every comparison](bench/review-summary.csv), [wrong-episode controls](bench/same-length.csv) and [the duration control](bench/movie-end.csv).
+
+## Header audit costs
+
 Run the initial check on a public Hub revision or a local folder. On the Hub it reads metadata and small video ranges, leaving the training tables untouched. No GPU, PyTorch or robot required.
 
 | Measured on 13 public datasets with reported boundary problems | Findings | Accepted response data | Requests |

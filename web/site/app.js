@@ -593,21 +593,24 @@
         " matched episode " +
         h.episode +
         " in the v2.1 recording, including frame timing, dimensions and every decoded RGB image.";
-      note = `A correction requires a full RGB match. Independent review found no remaining header issues. ${link(notes, "Review method")}`;
+      note = `These are saved test results. The CLI rechecked all camera intervals after the proposed changes. ${link(notes, "Review method")}`;
       if (d.id === "wash-pan") {
         side = `<div class="controls-grid">
           <h3>Same-length trials <span>RGB matches</span></h3>
           ${[47, 48, 49].map((ep) => `<div class="trial ${ep === 48 ? "match" : ""}"><span>Episode ${ep}</span><div class="meter"></div><strong>${ep === 48 ? "1,100" : "0"} / 1,100</strong></div>`).join("")}
         </div>`;
       } else {
-        side = `<div class="facts">${line("Reference pin", d.reference.slice(0, 10))}${line("Before review", count(d.reviewed, "finding"))}${line("After overlay", "0 findings")}</div>`;
+        const other = h.control
+          ? line(
+              "Episode " + h.control[0] + " · RGB",
+              num(h.control[1]) + " / " + num(n),
+            )
+          : line("Same-length trial", "None available");
+        side = `<div class="facts">${line("Reference pin", d.reference.slice(0, 10))}${other}${line("After overlay", "0 findings")}</div>`;
+        text += h.control
+          ? " For comparison, we also tried the closest different episode with the same length and camera."
+          : " The reference dataset has no other trial of this length.";
       }
-    } else if (d.study) {
-      style = "study";
-      heading = "Evidence across the UR5 dataset";
-      text = `The published comparison found ${num(d.study)} matching RGB frames across all 28 affected camera assignments. This view has the aggregate result only.`;
-      note = `Recheck this episode against v2.1 before proposing a change. ${link(notes + "#berkeley-ur5", "Study details")}`;
-      side = `<div class="facts">${line("Header findings", "28")}${line("Dataset RGB match", "2,721 / 2,721")}${line("Episode evidence", "Run comparison")}</div>`;
     } else {
       heading = "Header evidence only";
       text = h.nextFile
@@ -626,8 +629,8 @@
     }
     panel.className = "panel proof " + style;
     panel.innerHTML = `<div class="proof-body">
-       <div class="proof-text"><div class="proof-title"><span>${icon(reviewed ? "check" : d.study ? "info" : "lock")}</span><h2>${heading}</h2></div><p>${text}</p></div>
-       ${side}</div><div class="proof-note">${icon(reviewed ? "check" : d.study ? "info" : "lock")}<span>${note}</span></div>`;
+       <div class="proof-text"><div class="proof-title"><span>${icon(reviewed ? "check" : "lock")}</span><h2>${heading}</h2></div><p>${text}</p></div>
+       ${side}</div><div class="proof-note">${icon(reviewed ? "check" : "lock")}<span>${note}</span></div>`;
   }
 
   function renderCommands() {
@@ -654,29 +657,37 @@
       });
       if (d.reference) {
         const compare = audit + " \\\n  --compare-v2 " + d.reference;
+        const budget = [64, 128, 256, 512, 1024, 1400].find(
+          (mib) => mib * 1024 ** 2 >= d.reviewBytes * 1.25,
+        );
+        const limit = budget ? " --max-mib " + budget : "";
+        const cost =
+          "One recorded review read " +
+          num(d.reviewBytes) +
+          " response bytes. ";
         steps.push({
           name: "Compare RGB",
           code:
             compare +
-            " \\\n  " +
-            (d.study ? "--episode " + h.episode + " " : "--overlay proposed ") +
-            "--out compared.json",
-          note: d.study
-            ? "Compare only episode " +
-              h.episode +
-              " with the pinned v2.1 recording. No files are changed in the dataset."
-            : "Compare all candidates with pinned v2.1 footage. Only complete matches qualify for a separate table overlay. Use fresh output paths.",
+            " \\\n  --overlay proposed" +
+            limit +
+            " --out compared.json",
+          note:
+            cost +
+            "Compare all candidates with the pinned v2.1 recording. Use new output paths. Only full matches qualify for a separate overlay.",
         });
-        if (!d.study)
-          steps.push({
-            name: "Review",
-            code:
-              base +
-              " review " +
-              d.repo +
-              " proposed \\\n  --out reviewed.json",
-            note: "Run after Compare RGB. Fetch both revisions again and check the proposed tables without modifying the source.",
-          });
+        steps.push({
+          name: "Review",
+          code:
+            base +
+            " review " +
+            d.repo +
+            " proposed \\\n  --out reviewed.json" +
+            limit,
+          note:
+            cost +
+            "Run after Compare RGB to fetch both revisions again and recheck the proposed tables. The dataset stays unchanged.",
+        });
       }
     }
     const buttons = steps.map((step, i) => {

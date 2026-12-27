@@ -59,8 +59,16 @@ def exercise(page, url, folder):
         return row;
     })""")
     assert len({h for h, *_ in cases}) == 63
-    assert Counter(c[2] for c in cases) == {"confirmed": 14, "study": 28, "blocked": 21}
+    assert Counter(c[2] for c in cases) == {"confirmed": 63}
     assert all(c[1] == f"{i + 1} / 63" and "--revision" in c[3] for i, c in enumerate(cases))
+    page.locator("#next").click()
+    assert "#berkeley-ur5/40/" in page.url
+    for step in (1, 2):
+        page.locator("#steps button").nth(step).click()
+        command = page.locator("#command").text_content()
+        assert "--max-mib 1024" in command and "proposed" in command
+        assert "response bytes" in page.locator("#command-note").inner_text()
+    assert "same length" in page.locator("#evidence").inner_text()
     for width in (320, 390, 768, 1024, 1320):
         page.set_viewport_size({"width": width, "height": 850})
         for slug in ("wash-pan", "berkeley-ur5", "unitree-h1", "chair"):

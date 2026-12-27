@@ -13,9 +13,40 @@ RoboSnip reads the episode tables and a small part of each MP4, compares the ass
 
 The denominators are frames in the affected camera recordings. This experiment does not measure task success, verify other camera content or check alignment against a physical clock.
 
+## All 13 recordings
+
+We followed up on the entire [known-issue set](headers.md), including the five additional datasets and the earlier examples below. **Do not sum those experiments.** The 13 recordings cover 11,527 episodes and 27,318 camera assignments. There were 63 overruns affecting 62 episodes. A review is a separate execution of the same software using both pinned inputs. The two passes are correlated.
+
+| Question | Result | Evidence |
+| --- | --- | --- |
+| Could a cheaper duration rule find the affected episode-camera pairs? | 63 of 63, no extras | [Movie boundaries](../bench/movie-end.csv) |
+| Would guessing the start of the next MP4 give the same file and length? | 63 of 63 | [Control implementation](../bench/movie_end.py) |
+| Were all proposed replacements identical in decoded RGB and dimensions to the pinned v2.1 episode? | 24,491 of 24,491 frames, 63 of 63 assignments | [Review summaries](../bench/review-summary.csv) |
+| Were any interval findings left after rechecking all cameras with the overlay? | 0 | [Review procedure](../bench/recovery.py) |
+| Did another episode of the same length match in full? | 0 of 56 alternative episodes, 7 without a candidate | [Every trial, including unavailable alternatives](../bench/same-length.csv) |
+
+**Detection.** Inspired by [LeRobot PR 5051](https://github.com/huggingface/lerobot/pull/5051), we wrote a small control that reads only the needed episode columns and the MP4 movie duration from `mvhd`. It rounds both duration and declared end time to the nearest frame and flags an end after the duration. It predicts the first episode-length frames of the next numbered MP4, without testing that the file or prefix is usable. We compared the file and prefix length with the reviewed proposals. The control does not run the PR's implementation or produce a validated Parquet file. It inspected the 94 referenced videos. RoboSnip also opened Unitree H1's otherwise unreferenced final video.
+
+The control used **5,844,368 bytes in 234 requests** against the [recorded header scan](../bench/measurements.csv) of 6,124,817 bytes in 602 requests. Both use the same HTTP range reader. The control needs fewer fields. These totals exclude the full RGB checks. Movie duration can include a longer audio track, so this agreement on single-track inputs does not cover all MP4 layouts.
+
+**Verification.** We decoded both candidates and references with PyAV, checked their time grid within a quarter frame, and compared dimensions and SHA-256 of the RGB bytes at every position. The export and subsequent review each read **1,243,666,655 bytes** of accepted HTTP bodies. A first UR5 attempt stopped at a 256 MiB transfer limit. The totals cover successful passes only. The CLI's normal 64 MiB cap is sufficient for these initial header audits, but several full comparisons require a higher budget. A local copy can be verified without any network requests.
+
+**Negative controls.** For every affected camera assignment we looked for another trial in the same v2.1 dataset, with the same camera and frame count. We took the closest episode number and broke ties toward the smaller number before decoding. We compared the same v3 prefix with that trial. There were 56 eligible comparisons covering 19,837 frames. Seven assignments had no other trial of the same length. These controls are deliberately wrong matches. They do not measure a population false acceptance rate. Duplicate videos can be indistinguishable, and matching pixels do not validate synchronization with actions.
+
+To reproduce the full experiment, use a fresh directory name from a checkout with the package installed. These commands can read several GB in total, particularly for UR5. The limit is per recording and pass. For a smaller trial see the single-dataset commands below.
+
+```sh
+python bench/recovery.py --all-known --max-mib 1400 --out cohort
+python bench/review_summary.py cohort > review-summary.csv
+python bench/movie_end.py cohort > movie-end.csv
+python bench/same_length.py cohort --max-mib 1400 > same-length.csv
+```
+
+[Input pins](../bench/pins.csv) include both revisions. The two CSV checks fetch additional data. The [inspector data checker](../bench/update_examples.py) also verifies the saved example IDs against the new reports. Transfer counts in those reports can vary on retry.
+
 ## Five additional datasets
 
-To go beyond the two original examples, we selected five other repositories from the [known-issue cohort](headers.md). We chose a range of episode lengths and camera types with public v2.1 snapshots to keep the downloads manageable. **Every proposed change in each of those five repositories** was tested. We did not run the pixel comparison on all 63 header findings.
+To go beyond the two original examples, we selected five other repositories from the [known-issue cohort](headers.md). We chose a range of episode lengths and camera types with public v2.1 snapshots to keep the downloads manageable. **Every proposed change in each of those five repositories** was tested. The later full-cohort test above extends this work to all 63 findings.
 
 For each proposed assignment, the old episode and the replacement prefix must have the expected timing and dimensions, and the SHA-256 of the decoded RGB bytes must agree at **every** frame. The exported tables change only the video file and interval fields for verified matches. A second command, `review`, repeated the comparisons from fresh Hub reads, rebuilt the Parquet bytes independently of the supplied tables, and checked the resulting camera intervals in memory.
 

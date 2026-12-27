@@ -805,11 +805,6 @@ select:disabled {
   --soft: #ffefdf;
   --note: #fffaf4;
 }
-.proof.study {
-  --accent: #2c6491;
-  --soft: #e5eff9;
-  --note: #f5faff;
-}
 .proof-body {
   padding: 21px 24px;
   display: grid;

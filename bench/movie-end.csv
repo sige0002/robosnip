@@ -1,0 +1,14 @@
+dataset,assignments,mp4s,movie_end,verified,in_both,movie_bytes,movie_requests,same_next_prefix
+lerobot/berkeley_autolab_ur5,3000,31,28,28,28,465480,66,28
+lerobot/unitreeh1_fold_clothes,76,2,1,1,1,127810,6,1
+lerobot/aloha_mobile_chair,165,6,3,3,3,143099,14,3
+lerobot/aloha_mobile_wash_pan,150,4,1,1,1,132704,10,1
+lerobot/aloha_mobile_wipe_wine,150,4,1,1,1,133436,10,1
+lerobot/aloha_static_coffee_new,200,5,1,1,1,146429,12,1
+lerobot/austin_sailor_dataset,480,3,1,1,1,211354,8,1
+lerobot/berkeley_rpt,908,3,2,2,2,369870,9,2
+lerobot/stanford_hydra_dataset,1140,7,5,5,5,444699,17,5
+lerobot/stanford_robocook,9840,11,7,7,7,1378696,31,7
+lerobot/taco_play,7206,3,1,1,1,1153274,12,1
+lerobot/toto,1003,11,10,10,10,403934,27,10
+lerobot/utaustin_mutex,3000,4,2,2,2,733583,12,2

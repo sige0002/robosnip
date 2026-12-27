@@ -13,6 +13,8 @@ The public examples are saved findings at fixed revisions. Their evidence panels
 
 Use **Copy link** on a public example to share [a particular frame and unit](https://sige0002.github.io/robosnip/#wash-pan/48/cam_high?frame=1099&unit=s). Private reports have no share link.
 
+The saved examples cover all 63 assignments from the [full comparison](evidence.md#all-13-recordings). Each **Compare RGB** and **Review** step shows the bytes received in one recorded CLI review and suggests a separate per-command limit with headroom. Both commands can transfer much more than the initial header scan. In particular UR5 exceeded a 256 MiB budget in testing. A different-trial count in the evidence panel comes from the nearest eligible v2.1 episode number with the same length and camera. When none exists the panel says so.
+
 ## Local folders and privacy
 
 **Choose folder** needs a desktop browser with directory selection support. Choose the dataset root containing `meta/info.json`. The browser's chooser may describe the selection as an upload. The scanner uses local file handles and `File.slice`. The app makes no requests containing folder data, paths, reports, images or tokens.
