@@ -55,3 +55,5 @@ python -m http.server --bind 127.0.0.1 --directory dist 8080
 ```
 
 Open [127.0.0.1:8080](http://127.0.0.1:8080). To rerun the actual network reads with the same scanner under Node, use `node replay.js` from `web/`. For all 13 pinned datasets, run `node replay.js --all`. The script checks counts and prints measured transfers. Browser cache behavior, retries and Hub responses can change the number of requests.
+
+For a headless UI check, install `playwright` in a Python environment, run `python -m playwright install chromium` and use `python web/test/inspector_smoke.py web/dist` from the repository root. The test starts a loopback server, blocks outside requests, visits the 63 saved findings and exercises the mobile controls. Add `--folder PATH` to test a local RoboSnip synthetic fixture. Set `CHROMIUM_BIN` to select an existing Chromium binary.
