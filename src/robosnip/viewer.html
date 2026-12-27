@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboSnip · Frame review</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102938;--blue:#1957c7;--mute:#50697a;--line:#d1dbe0;--mint:#67edc9;--orange:#d25413;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body{margin:0;background:#f4f7f9;color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+button,select{font:inherit;color:inherit;max-width:100%;min-height:34px;background:white;border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-weight:580;cursor:pointer}
+button:hover,select:hover{border-color:#5491a1;background:#f1fafc}button:disabled{cursor:auto;opacity:.4}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #18a1eb;outline-offset:2px}
+button.play{background:var(--ink);color:white;border-color:var(--ink);min-width:83px}
+header{background:var(--ink);color:white}
+main,.bar{max-width:1210px;margin:auto;padding:0 26px}
+.bar,.row,.transport,.tools,.legend,.numbers,.head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.bar{min-height:62px;padding-block:10px}.brand{font-size:20px;letter-spacing:-.8px;font-weight:710;display:flex;align-items:center;gap:9px}
+.status,.tag,.sub,.bar small{font:12px/1.5 var(--mono);letter-spacing:.025em}
+.status{color:var(--mint);border-left:1px solid #405664;padding-left:18px;margin-left:10px}
+.bar small{color:#d3e0e6}.bar button{font-size:13px;color:var(--ink);background:var(--mint);border:none}
+.spacer{flex:1}.bar button:hover{background:#c1f9ea}
+.head{margin:19px 0 17px;justify-content:space-between}.title{min-width:0;flex:1 1 420px}
+h1,h2,p{margin:0}h1{font-size:clamp(18px,2.1vw,25px);letter-spacing:-.035em;line-height:1.3;overflow-wrap:anywhere}h2{font-size:16px;letter-spacing:-.02em}
+p{color:var(--mute);font-size:14px;overflow-wrap:anywhere}.title p{margin-top:3px}
+.numbers{gap:18px;font:600 18px/1.35 var(--mono)}.numbers span{display:grid;gap:4px}
+.tag{color:var(--mute);font-size:11px;letter-spacing:.08em;font-weight:650;text-transform:uppercase}
+.card{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden;margin-bottom:13px;box-shadow:0 2px 2px #152a3a05}
+#cameras{background:#0d202b;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;padding:4px}
+.cam{min-width:0;background:#122c38;border-radius:11px;overflow:hidden;display:flex;flex-direction:column}
+.cam img{display:block;width:100%;object-fit:contain;max-height:44vh;aspect-ratio:var(--ratio);flex:1}
+.cam .row{justify-content:space-between;padding:8px 13px;gap:3px;color:white;font:600 13px var(--mono);overflow-wrap:anywhere}
+.cam small{font:12px var(--mono);color:#b9d2df}.cam .time{color:var(--mint)}
+.transport{padding:12px 16px;font:13px var(--mono)}
+#scrub{flex:1;min-width:155px;position:relative;margin:0 8px;padding:0 0 1px;display:flex;align-items:center}
+input{width:100%;accent-color:var(--blue);cursor:pointer}
+#marker{position:absolute;left:var(--x);top:-5px;transform:translateX(-50%);color:var(--orange);font-size:10px;pointer-events:none}
+#pin{color:#a5410e}.trace,.info{padding:15px 18px}.tools{justify-content:space-between;gap:9px}.legend{gap:16px;min-width:0;flex-wrap:wrap}
+.field{display:flex;gap:8px;align-items:center;font-size:12px;min-width:0;font-weight:650}
+.field select{font-size:13px;max-width:180px;min-width:60px;flex:1;min-height:32px}
+.field b{font:600 14px var(--mono);min-width:65px;text-align:right}
+#plot{width:100%;height:147px;display:block;cursor:crosshair;touch-action:pan-y;margin-top:10px}
+details{font-size:14px}summary{cursor:pointer;font-weight:650;font-size:15px}
+.sub{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.table{overflow:auto}table{border-collapse:collapse;text-align:left;width:100%;font:12px var(--mono);margin:10px 0}
+td,th{border-bottom:1px solid #e4ebef;padding:8px 9px 8px 0;vertical-align:top}th{font:600 12px system-ui;color:var(--mute)}
+pre,textarea{background:#f1f6f8;padding:11px;font:12px/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+textarea{width:100%;height:165px;border:1px solid var(--line)}details p,.info .row{margin-top:10px}
+footer{color:var(--mute);padding:5px 0 24px;font-size:12px}
+#notice{position:fixed;bottom:12px;right:12px;padding:12px 17px;background:var(--ink);color:white;border-radius:10px;max-width:90vw}
+@media(max-width:820px){
+main,.bar{padding-inline:14px}.bar small,.status{display:none}.head{margin-block:14px}.numbers{width:100%;font-size:16px;gap:13px;justify-content:space-between}
+#cameras{grid-template-columns:repeat(2,minmax(0,1fr))}.cam:only-child{grid-column:1/-1}
+.legend{width:100%;gap:7px}.field{width:100%}.field select{max-width:none}.field b{margin-left:auto}
+.transport{padding:11px;justify-content:center;gap:6px}#scrub{order:3;flex-basis:100%;margin-top:6px}
+.trace,.info{padding:12px}button,select{padding-inline:8px}.cam .row{font-size:12px}.cam small{font-size:11px}
+}
+@media(max-width:540px){#cameras{grid-template-columns:1fr}.cam img{max-height:25vh}.numbers{font-size:15px}.brand{font-size:18px}.bar button{font-size:12px}.transport{font-size:12px}.transport button{min-width:0}#plot{height:135px}#first,#last{display:none}}
+</style></head>
+<body>
+<header><div class="bar">
+<div class="brand"><svg aria-hidden="true" width="27" height="27" viewBox="0 0 30 30" fill="none" stroke="#67edc9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11V4h7m10 0h7v7M3 19v7h7m10 0h7v-7"/><path d="M12 10v10l8-5z" stroke-width="2" fill="#67edc9"/></svg>RoboSnip</div>
+<span class="status">● OFFLINE REPLAY</span>
+<div class="spacer"></div><small id="mode"></small>
+<button id="copy">Copy issue details</button>
+</div></header>
+<main>
+<div class="head"><div class="title"><h1 id="title"></h1><p id="task"></p></div>
+<div class="numbers"><span><small class="tag">Episode</small><b id="episode"></b></span><span><small class="tag">Frame</small><b id="frame"></b></span>
+<span><small class="tag">Global row</small><b id="global"></b></span><span><small class="tag">Episode time</small><b id="seconds"></b></span></div></div>
+<div class="card">
+<div id="cameras"></div>
+<div class="transport">
+<button id="prev" aria-label="Previous frame" title="Previous frame (Left arrow)">◀</button><button id="play" class="play">▶ Play</button><button id="next" aria-label="Next frame" title="Next frame (Right arrow)">▶</button>
+<select id="rate" aria-label="Playback rate"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<span id="first"></span><div id="scrub"><input id="slider" type="range" min="0" step="1" aria-label="Episode frame"><span id="marker">▼</span></div><span id="last"></span>
+<button id="pin" title="Return to the marked frame"></button>
+</div>
+</div>
+<div class="card trace"><div class="tools"><h2>Recorded signals</h2><div id="signals" class="legend"></div></div>
+<canvas id="plot" aria-label="Selected signals across this clip. Select a frame using the slider above."></canvas>
+<div class="sub" id="note"></div></div>
+<details class="card info"><summary>Inspect row and source</summary>
+<div class="row"><button id="save">Save this row as JSON</button><button id="csv">Save all rows as CSV</button></div>
+<div class="table"><table id="values"></table></div><pre id="row"></pre>
+<p id="revision"></p><div class="table"><table id="files"></table></div>
+<p>Each camera time is its MP4 presentation time. RGB hashes describe the full decoded frame before any resize or compression. These times check the recording's metadata, not physical sensor synchronization.</p>
+</details>
+<details class="card info" id="markdown"><summary>Issue text for this frame</summary><p>Review the source identifier and values before posting.</p><textarea id="issue" readonly aria-label="Issue details"></textarea></details>
+<footer>RoboSnip · Use ← and → to step, Space to play or pause. Playback may skip frames on slow devices. Open the saved HTML locally. No upload or connection required.</footer>
+</main>
+<div id="notice" role="status" hidden></div>
+<!--CLIP-->
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const D = JSON.parse($("clip").textContent);
+const src=D.source, n=D.rows.length, keys=Object.keys(D.signals);
+const focused=D.focus-D.start, span=Math.max(n-1,1);
+const ext=D.width===null?"png":"webp";
+const fmt=v=>v.toFixed(5);
+const idx=key=>key==="action"?"Action":"State";
+const color=key=>key==="action"?"#1957c7":"#c14c0a";
+const el=(tag,text,parent,css)=>{const e=document.createElement(tag); if(text!==null)e.textContent=text; if(css)e.className=css; parent.append(e); return e;};
+const addrow=(parent,fields,th=false)=>{const tr=el("tr",null,parent);for(const f of fields)el(th?"th":"td",f,tr);};
+const tell=src.dataset==="synthetic"?"Pick and place · synthetic demo":src.dataset==="local"?"Local recording":src.dataset;
+const mime="data:image/"+ext+";base64,";
+const camNames=D.cameras.map(c=>c.key.replace(/^observation\.images\./,""));
+$("title").textContent=tell;
+$("task").textContent=(D.tasks||[]).join(" · ") || (D.tasks_hidden?"Task text omitted":"Frame-by-frame review");
+$("mode").textContent=D.cameras.length+" CAM  /  "+D.fps+" FPS  /  "+(ext==="png"?"RGB PNG":"WEBP PREVIEW");
+$("episode").textContent=D.episode;
+$("pin").textContent="◆ "+D.focus;
+$("first").textContent=D.start;
+$("last").textContent=D.stop-1;
+$("slider").min=D.start;
+$("play").disabled=n===1;
+$("slider").max=D.stop-1;
+$("marker").style.setProperty("--x",(100*focused/span)+"%");
+$("cameras").style.setProperty("--n",D.cameras.length<4?D.cameras.length:D.cameras.length===4?2:3);
+const displays=D.cameras.map((cam,c)=>{
+ const area=el("div",null,$("cameras"),"cam"), img=el("img",null,area);
+ img.alt=cam.key;
+ img.style.setProperty("--ratio",cam.original[0]+" / "+cam.original[1]);
+ const row=el("div",null,area,"row");
+ el("span",camNames[c],row);
+ const time=el("small",null,row,"time");
+ return {img,time};
+});
+const signals=keys.map(key=>{
+ const field=el("label",null,$("signals"),"field");
+ field.style.color=color(key);
+ el("span","● "+idx(key),field);
+ const sel=el("select",null,field);
+ sel.setAttribute("aria-label",idx(key)+" channel");
+ D.signals[key].forEach((name,i)=>sel.add(new Option(i+" · "+name,String(i))));
+ const value=el("b",null,field);
+ sel.onchange=()=>show(i);
+ return {key,sel,value};
+});
+if(signals.length===2){
+ let a=D.signals.action, b=D.signals["observation.state"];
+ const name=a.find(k=>a.indexOf(k)===a.lastIndexOf(k)&&b.includes(k)&&b.indexOf(k)===b.lastIndexOf(k));
+ if(name!==undefined)signals.forEach(s=>s.sel.value=String(D.signals[s.key].indexOf(name)));
+}
+$("note").textContent="Original values · select channels independently. A shared index does not imply matching units or joints.";
+$("revision").textContent=(src.revision?"Hub revision "+src.revision:"No Hub revision")+
+ (src.received_bytes?" · "+src.received_bytes.toLocaleString("en-US")+" payload bytes in "+src.requests+" requests":"");
+if(Object.keys(src.files).length){
+ addrow($("files"),["Source file","Read (B)","File (B)"],true);
+ for(const [path,v] of Object.entries(src.files))addrow($("files"),[path,v.bytes.toLocaleString("en-US"),v.size.toLocaleString("en-US")]);
+}
+let i=focused, running=false, tick=0, epoch=0, origin=0;
+let plotLeft=64,plotWidth=0;
+function draw(){
+ const plot=$("plot"), w=plot.clientWidth, h=plot.clientHeight, r=window.devicePixelRatio||1;
+ plot.width=Math.round(w*r);plot.height=Math.round(h*r);
+ const ctx=plot.getContext("2d"); ctx.scale(r,r);
+ const arrays=signals.map(s=>D.rows.map(row=>row[s.key][s.sel.selectedIndex]));
+ const values=arrays.flat();
+ let low=Math.min(...values),high=Math.max(...values);
+ if(high===low){high+=.5;low-=.5;}
+ const pad=(high-low)*.085; low-=pad;high+=pad;
+ const label=v=>Math.abs(v)>=1000||Math.abs(v)>0&&Math.abs(v)<.001?v.toExponential(1):v.toFixed(3);
+ ctx.font="11px monospace";
+ plotLeft=Math.max(51,Math.ceil(Math.max(ctx.measureText(label(low)).width,ctx.measureText(label(high)).width))+10);
+ plotWidth=w-plotLeft-19;
+ const x=k=>plotLeft+k/span*plotWidth, y=v=>8+(high-v)/(high-low)*(h-35);
+ const line=(xs,ys,xe,ye,c,size=1)=>{ctx.strokeStyle=c;ctx.lineWidth=size;ctx.beginPath();ctx.moveTo(xs,ys);ctx.lineTo(xe,ye);ctx.stroke();};
+ ctx.fillStyle="#556b79";ctx.textAlign="right";
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  line(x(0),y(v),x(span),y(v),"#e1e9ee");ctx.fillText(label(v),plotLeft-9,y(v)+4);
+ }
+ ctx.textAlign="center";
+ const count=Math.max(1,Math.min(n-1,Math.floor(plotWidth/68)));
+ for(let j=0;j<=(n===1?0:count);j++){
+  let k=Math.round(span*j/count);
+  ctx.fillText(String(D.start+k),x(k),h-5);
+ }
+ ctx.setLineDash([4,4]);line(x(focused),6,x(focused),h-25,"#bc550b",1.5);ctx.setLineDash([]);
+ line(x(i),4,x(i),h-24,"#132c3a",1.25);
+ arrays.forEach((a,j)=>{
+  const c=color(signals[j].key);
+  ctx.beginPath();ctx.lineWidth=2.2;ctx.strokeStyle=c;ctx.lineJoin="round";
+  a.forEach((v,k)=>k?ctx.lineTo(x(k),y(v)):ctx.moveTo(x(k),y(v)));ctx.stroke();
+  ctx.fillStyle=c;ctx.beginPath();ctx.arc(x(i),y(a[i]),5,0,2*Math.PI);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=1.6;ctx.stroke();
+ });
+}
+function details(){
+ const row=D.rows[i];
+ const tracks=D.cameras.map(cam=>{
+  const f=cam.frames[i];
+  return {camera:cam.key,video:cam.path,offset_s:cam.offset_s,pts_s:f.time,
+   delta_ms:(f.time-cam.offset_s-row.timestamp)*1000,rgb_sha256:f.rgb_sha256,yuv420_sha256:f.yuv420_sha256};
+ });
+ const table=$("values");table.replaceChildren();
+ addrow(table,["Camera","Source pixels","MP4 time (s)","Residual (ms)"],true);
+ tracks.forEach((t,j)=>addrow(table,[camNames[j],D.cameras[j].original.join(" × "),t.pts_s.toFixed(7),t.delta_ms.toFixed(6)]));
+ const record={dataset:src.dataset,revision:src.revision,rendering:D.rendering,row,signals:D.signals,cameras:tracks};
+ $("row").textContent=JSON.stringify(record,null,2);
+ const code=String.fromCharCode(96);
+ const cameraArgs=D.cameras.map(c=>" --camera="+c.key).join("");
+ const replay=src.revision?"robosnip clip "+src.dataset+" --revision "+src.revision+" --episode "+D.episode+
+ " --frames "+D.start+":"+D.stop+" --at "+row.frame_index+cameraArgs+
+ (D.width===null?" --lossless":" --width "+D.width)+(D.tasks_hidden?" --hide-tasks":"")+" --out replay.html":null;
+ $("issue").value=[
+  "### "+tell+" · episode "+D.episode+" · frame "+row.frame_index,
+  "Global row "+row.index+", t = "+row.timestamp+" s at "+D.fps+" fps.",
+  ...(src.revision?["Revision "+code+src.revision+code]:[]),
+  "Decoded using PyAV "+D.rendering.pyav+", libswscale "+D.rendering.libswscale+" and Pillow "+D.rendering.pillow+".",
+  ...tracks.map(t=>"- "+code+t.video+code+" · offset "+t.offset_s+" s · PTS "+t.pts_s+" s · RGB SHA-256 "+code+t.rgb_sha256+code),
+  "",code.repeat(3)+"json",JSON.stringify(row),code.repeat(3),
+  ...(replay?["",code.repeat(3)+"sh",replay,code.repeat(3)]:[])
+ ].join("\n");
+ return record;
+}
+function show(position){
+ i=Math.min(n-1,Math.max(0,position));
+ const row=D.rows[i];
+ $("frame").textContent=row.frame_index;$("global").textContent=row.index;
+ $("seconds").textContent=row.timestamp.toFixed(4)+" s";
+ $("slider").value=row.frame_index;
+ $("prev").disabled=i===0;$("next").disabled=i===n-1;
+ displays.forEach((d,j)=>{
+  const pic=D.cameras[j].frames[i];
+  d.img.src=mime+pic.image;
+  d.time.textContent="PTS "+pic.time.toFixed(5)+" s";
+ });
+ signals.forEach(s=>s.value.textContent=fmt(row[s.key][s.sel.selectedIndex]));
+ if(document.querySelector("details[open]"))details();
+ draw();
+}
+function pause(){
+ running=false;cancelAnimationFrame(tick);$("play").textContent="▶ Play";
+}
+function go(k){pause();show(k);}
+function advance(t){
+ if(!running)return;
+ const next=origin+Math.floor((t-epoch)*D.fps*Number($("rate").value)/1000);
+ if(next>i)show(next);
+ if(next>=n-1)pause();else tick=requestAnimationFrame(advance);
+}
+function toggle(){
+ if(running)return pause();
+ if(i===n-1)show(0);
+ running=true;epoch=performance.now();origin=i;
+ $("play").textContent="Ⅱ Pause";tick=requestAnimationFrame(advance);
+}
+$("rate").onchange=()=>{if(running){pause();toggle();}};
+$("slider").oninput=e=>go(Number(e.target.value)-D.start);
+$("plot").onclick=e=>go(Math.round((e.offsetX-plotLeft)/plotWidth*span));
+$("prev").onclick=()=>go(i-1);$("next").onclick=()=>go(i+1);
+$("pin").onclick=()=>go(focused);$("play").onclick=toggle;
+window.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName))return;
+ if(e.key==="ArrowLeft")go(i-1);else if(e.key==="ArrowRight")go(i+1);
+ else if(e.code==="Space"&&!["BUTTON","SUMMARY"].includes(e.target.tagName))toggle();else return;
+ e.preventDefault();
+});
+document.querySelectorAll("details").forEach(el=>el.ontoggle=()=>{if(el.open)details();});
+function save(filename,content,type){
+ const link=document.createElement("a");
+ const url=URL.createObjectURL(new Blob([content],{type}));
+ link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("save").onclick=()=>save("row-"+D.rows[i].index+".json",JSON.stringify(details(),null,2),"application/json");
+$("csv").onclick=()=>{
+ const cols=["episode_index","frame_index","index","timestamp"];
+ const names=cols.concat(keys.flatMap(k=>D.signals[k].map((_,j)=>k+"["+j+"]")),
+ D.cameras.map((_,j)=>"camera-"+String(j).padStart(2,"0")+".pts_s"));
+ const rows=D.rows.map((r,k)=>[...cols.map(c=>r[c]),...keys.flatMap(c=>r[c]),...D.cameras.map(c=>c.frames[k].time)]);
+ save("rows.csv",[names,...rows].map(a=>a.join(",")+"\r\n").join(""),"text/csv");
+};
+$("copy").onclick=async()=>{
+ pause();details();
+ try{
+  await navigator.clipboard.writeText($("issue").value);
+  $("notice").textContent="Issue details copied for frame "+D.rows[i].frame_index;
+  $("notice").hidden=false; setTimeout(()=>$("notice").hidden=true,2600);
+ }catch{
+  $("markdown").open=true;$("issue").focus();$("issue").select();
+  $("markdown").scrollIntoView();
+ }
+};
+window.addEventListener("resize",draw);
+show(i);
+</script></body></html>

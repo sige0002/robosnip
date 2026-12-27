@@ -1,0 +1,17 @@
+.venv*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+build/
+dist/
+out/
+*.parquet
+*.mp4
+/*.html
+audit.json
+changes.json
+node_modules/
+uv.lock
