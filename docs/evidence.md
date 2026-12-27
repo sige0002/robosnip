@@ -106,7 +106,7 @@ The test script emulates this file substitution using a pinned, read-only remote
 
 We compared 315 episode-camera intervals across [wash_pan](https://huggingface.co/datasets/lerobot/aloha_mobile_wash_pan/tree/2d7d8593d81eeec29f5785f21e0a8c92bc78bcc0) and [chair](https://huggingface.co/datasets/lerobot/aloha_mobile_chair/tree/95a969f868bd2179b36dc7a2721697cd49455530). A simple MP4 movie-duration check based on the approach in [LeRobot PR 5051](https://github.com/huggingface/lerobot/pull/5051) flagged the same four assignments as RoboSnip. The short control consumed 275,803 response bytes in 24 requests versus 302,268 bytes in 61 requests in the original header scans. This was an independent implementation of the proposed check. A movie can include longer audio tracks, so movie duration alone may miss a video overrun.
 
-The extra work here is finding the candidate prefix, comparing it with an older recording, and producing a separate reproducible correction. For chair we compared three camera assignments across two episodes. All 7,100 RGB frames matched and all three findings cleared in review. Audit with comparison and review each consumed about 89.45 MB, above the default 64 MiB cap.
+The extra work here is finding the candidate prefix, comparing it with an older recording, and producing a separate reproducible correction. For chair, three camera assignments across two episodes gave 6,000 matching RGB frames and all three findings cleared in review. Adding the 1,100 wash_pan frames gives [7,100 matching frames across four assignments](../bench/boundary-review.csv). Audit with comparison and review each consumed about 89.45 MB, above the default 64 MiB cap.
 
 ```sh
 robosnip audit lerobot/aloha_mobile_chair --max-mib 128 \
