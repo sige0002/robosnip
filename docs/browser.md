@@ -25,21 +25,29 @@ Use **Copy link** on a public example to share [a particular frame and unit](htt
 
 The browser accepts standard LeRobot v3.0 and v3.1 templates with constant-rate, single-video-track MP4s and standard episode Parquet files. It processes all cameras. It checks for off-grid timestamps, length mismatches, overlapping assignments and out-of-bounds frame intervals. Candidate rollover detection requires a matching unassigned prefix at the next file boundary. Assignments use half-open frame intervals.
 
-The parser accepts a deliberately narrow [MP4 box layout](../web/src/mp4.js). It cross-checks the sample count, sample size table, duration and frame rate. It rejects fragmented MP4s, nontrivial edit lists, multiple tracks and unknown box layouts. Missing required files, unsupported compression, unresolved byte ranges and incomplete reads stop the scan. Use the Python CLI's PyAV fallback for broader MP4 coverage. A file can pass these checks and still contain corrupt frames or incorrect labels.
+The parser accepts a deliberately narrow [MP4 box layout](../web/src/mp4.js). It cross-checks the sample count, sample size table, duration and frame rate. It allows one separate `mp4a` audio track and a full-length video edit that compensates for encoder delay. Reordered frames must [cover the presentation grid exactly once](format.md#what-an-audit-checks). Fragmented files, multiple video tracks, signed composition offsets, multiple edits and unknown layouts stop the scan. It also stops on missing required files, unsupported compression, unresolved byte ranges and incomplete reads. Use the Python CLI's PyAV fallback for broader MP4 coverage. A file can pass these checks and still contain corrupt frames or incorrect labels.
 
-The app limits accepted payload to 32 MiB and 500,000 episode-camera pairs per scan. It reads entire episode metadata shards, up to 128 MiB of declared uncompressed data per shard for the selected columns. It reads at most eight 1 KiB windows per inspected MP4. The Hub transport checks each 206 response against the requested range and never accepts a full MP4 in place of a partial response. A cancelled run or an error leaves the previous view visible with a status message.
+The app limits accepted payload to 32 MiB and 500,000 episode-camera pairs per scan. It reads entire episode metadata shards, up to 128 MiB of declared uncompressed data per shard for the selected columns. It reads at most eight windows per MP4. Each is 1 KiB, except that one may grow to 128 KiB to verify the composition offsets. The Hub transport checks each 206 response against the requested range and never accepts a full MP4 in place of a partial response. A cancelled run or an error leaves the previous view visible with a status message.
 
 ## Measurements
 
-A Chromium run opened each [known-problem revision](../bench/browser.csv) through the browser scanner. We compared the complete findings, per-camera header counts and exclusion lists against saved Python sparse scans. They agreed on every entry. One interrupted dataset was retried. The table counts completed audits only.
+Chromium 151 opened all [19 pinned revisions](../bench/browser.csv) through the inspector. We saved each report and compared it with the Python sparse audit. All entries outside the source transfer summary agreed.
 
-| Reader on the same 13 pins | Episode-camera pairs | MP4s | Findings | Accepted payload bytes | Requests |
+| Reader on 13 known-problem pins | Episode-camera pairs | MP4s | Findings | Accepted payload bytes | Requests |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Python with PyAV | 27,318 | 95 | 63 | 74,107,208 | 349 |
 | Python sparse | 27,318 | 95 | 63 | 6,124,817 | 602 |
 | JavaScript sparse | 27,318 | 95 | 63 | 8,746,257 | 587 |
 
-These are selected datasets with known issues. Larger metadata shards cost more in the browser because it reads each whole shard. Counts refer to accepted response bodies and application fetch calls. Redirects, HTTP overhead, page assets, discarded responses and the resolution of an unpinned dataset ID are outside this benchmark. Results do not measure wall time. On [six other datasets](headers.md) the Python reader needed its PyAV fallback for 26 of 43 MP4s. The browser has no such fallback.
+The first 13 datasets were selected for known issues. The [six community datasets](headers.md#testing-six-more-repositories) include 26 MP4s that previously required PyAV. All 43 now pass the browser’s header checks. The two findings concern episode lengths.
+
+| Reader on the six community pins | Episode-camera pairs | MP4s | Findings | Accepted payload bytes | Requests |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Python with PyAV | 709 | 43 | 2 | 21,329,126 | 110 |
+| Python sparse | 709 | 43 | 2 | 4,393,886 | 303 |
+| JavaScript sparse | 709 | 43 | 2 | 4,393,886 | 298 |
+
+Larger metadata shards cost more in the browser because it reads each whole shard. Counts refer to accepted response bodies and application fetch calls. Redirects, HTTP overhead, page assets, discarded responses and the resolution of an unpinned dataset ID are outside this benchmark. Results do not measure wall time.
 
 ## Build and reproduce
 
@@ -54,6 +62,6 @@ npm run build
 python -m http.server --bind 127.0.0.1 --directory dist 8080
 ```
 
-Open [127.0.0.1:8080](http://127.0.0.1:8080). To rerun the actual network reads with the same scanner under Node, use `node replay.js` from `web/`. For all 13 pinned datasets, run `node replay.js --all`. The script checks counts and prints measured transfers. Browser cache behavior, retries and Hub responses can change the number of requests.
+Open [127.0.0.1:8080](http://127.0.0.1:8080). To rerun the actual network reads with the same scanner under Node, use `node replay.js` from `web/`. For all 19 pinned datasets, run `node replay.js --all`. Try `node replay.js Voxel51/grabette-tactile-full-synced-48ep` for a two-camera recording with composition offsets. The script checks counts and prints measured transfers. Browser cache behavior, retries and Hub responses can change the number of requests.
 
 For a headless UI check, install `playwright` in a Python environment, run `python -m playwright install chromium` and use `python web/test/inspector_smoke.py web/dist` from the repository root. The test starts a loopback server, blocks outside requests, visits the 63 saved findings and exercises the mobile controls. Add `--folder PATH` to test a local RoboSnip synthetic fixture. Set `CHROMIUM_BIN` to select an existing Chromium binary.

@@ -23,7 +23,9 @@ Both Python readers checked 27,318 camera assignments across 11,527 episodes. **
 
 We also ran [lerobot-dataset-lint's V001 and V002 checks](docs/headers.md#independent-metadata-checks). They reported zero problems. The files exist and the durations declared in the episode tables look right. Reading the MP4 sample counts exposes the overruns.
 
-On six additional community datasets, 26 of 43 videos required PyAV fallback. Both readers flagged two short camera intervals. RoboSnip proposed no replacements for those. **Across all 19 datasets**, accepted data fell from 95.44 MB to 20.03 MB while requests rose from 459 to 861.
+The browser and Python now handle **all 43 videos on six additional community datasets**. Previously 26 required PyAV, including recordings with audio or frames stored out of presentation order. Both tools flagged the same two short camera intervals and proposed no replacements. [LeRobot’s streaming index](docs/headers.md#checking-presentation-times-against-lerobot) independently confirmed the frame grid for all 1,190,920 samples.
+
+**Across all 19 datasets**, Python accepted 10.52 MB in 905 requests with sparse reads and 95.44 MB in 459 requests with PyAV. Each sparse audit fit within 2 MiB.
 
 [Measurements and pinned datasets](docs/headers.md) · [Recovery evidence](docs/evidence.md) · [Download the offline replay demo](https://github.com/sige0002/robosnip/raw/main/docs/demo.zip) · [Inputs and limits](docs/format.md)
 

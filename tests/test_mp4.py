@@ -3,12 +3,14 @@
 import io
 import struct
 
+import av
 import pytest
+from mp4_cases import cases
 
 from robosnip import audit
 from robosnip.cli import main
 from robosnip.demo import FPS
-from robosnip.mp4 import WINDOW, WINDOWS, Unsupported, sample_count
+from robosnip.mp4 import MAX_CTTS_BYTES, WINDOW, WINDOWS, Unsupported, sample_count
 
 
 def video(root):
@@ -76,16 +78,44 @@ def test_auto_uses_fallback_for_unrecognized_box(clone, tmp_path):
     assert not out.exists()
 
 
+class CountReads(io.BytesIO):
+    def __init__(self, data):
+        super().__init__(data)
+        self.sizes = []
+
+    def read(self, n=-1):
+        self.sizes.append(n)
+        return super().read(n)
+
+
 def test_probe_does_not_walk_payload(dataset):
-    class CountReads(io.BytesIO):
-        sizes = []
-
-        def read(self, n=-1):
-            self.sizes.append(n)
-            return super().read(n)
-
     file = CountReads(video(dataset).read_bytes())
     assert sample_count(file, FPS) == 103
     assert 1 <= len(file.sizes) <= WINDOWS
     assert max(file.sizes) <= WINDOW
     assert sum(file.sizes) < len(file.getvalue()) // 10
+
+
+@pytest.mark.parametrize(
+    ("name", "count", "data"),
+    [pytest.param(name, count, data, id=name) for name, count, data in cases()],
+)
+def test_presentation_grid(name, count, data):
+    file = CountReads(data)
+    if count:
+        assert sample_count(file, 30) == count
+        with av.open(io.BytesIO(data)) as stream:
+            video = stream.streams.video[0]
+            assert video.start_time == 0 and video.frames == count
+            assert [f.pts * f.time_base * 30 for f in stream.decode(video=0)] == list(range(count))
+    elif name in {"signed", "oversized", "two_video", "unknown", "wrong_codec", "duplicate_id"}:
+        with pytest.raises(Unsupported):
+            sample_count(file, 30)
+    else:
+        with pytest.raises(ValueError, match="MP4"):
+            sample_count(file, 30)
+    assert len(file.sizes) <= WINDOWS
+    assert max(file.sizes) <= MAX_CTTS_BYTES
+    assert sum(n > WINDOW for n in file.sizes) <= 1
+    if name == "oversized":
+        assert max(file.sizes) <= WINDOW

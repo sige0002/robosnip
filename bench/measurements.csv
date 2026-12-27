@@ -12,9 +12,9 @@ known,lerobot/stanford_robocook,2460,9840,11,11,7,7,7,0,8517498,7163378,40,14062
 known,lerobot/taco_play,3603,7206,3,3,1,1,1,0,5233517,4086387,23,1162510,15380,24
 known,lerobot/toto,1003,1003,11,11,10,10,10,0,6638209,6258851,33,436745,57387,69
 known,lerobot/utaustin_mutex,1500,3000,4,4,2,2,2,0,6717296,5991905,29,745708,20317,28
-community,franka-robotics-lab/b_arm_random_v2,80,160,5,0,0,0,0,0,1766843,1572864,8,1782203,1588224,23
-community,Voxel51/grabette-tactile-full-synced-48ep,48,96,2,0,2,2,0,0,692595,524288,4,698739,530432,10
+community,franka-robotics-lab/b_arm_random_v2,80,160,5,5,0,0,0,0,1766843,1572864,8,222651,28672,30
+community,Voxel51/grabette-tactile-full-synced-48ep,48,96,2,2,2,2,0,0,692595,524288,4,180595,12288,14
 community,LeRobot-worldwide-hackathon/134-npaka-studio-air-hockey,12,12,4,4,0,0,0,0,1093771,1048576,6,68747,23552,25
 community,jimmy0214/toyblocks_sm_v1,175,350,13,13,0,0,0,0,7828307,6553600,31,1353555,78848,83
-community,introvoyz042/egocentric-vr-capture-1h-multimodal-sample,13,13,13,0,0,0,0,0,6749568,6291456,28,6789504,6331392,67
-community,nikolas-k/trlc-dk1-demos-optimized,26,78,6,0,0,0,0,0,3198042,1572864,33,3216474,1591296,51
+community,introvoyz042/egocentric-vr-capture-1h-multimodal-sample,13,13,13,13,0,0,0,0,6749568,6291456,28,536960,78848,81
+community,nikolas-k/trlc-dk1-demos-optimized,26,78,6,6,0,0,0,0,3198042,1572864,33,2031378,406200,70

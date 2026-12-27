@@ -84,4 +84,4 @@ The comparison covers only these two rules. The linter has other checks for unre
 
 ## Related work
 
-[LeRobot's streaming loader](https://huggingface.co/blog/lerobot/streaming-dataloader) addresses training directly from remote storage. [Robo-DM](https://arxiv.org/abs/2505.15558) studies storage formats, retrieval and decoding at training scale. Our measurements concern the bytes and frames needed for a single reproduction and the integrity of episode boundaries. They provide no evidence about training throughput.
+[LeRobot’s streaming loader](https://arxiv.org/pdf/2602.22818#page=16) addresses training directly from remote storage. We [checked presentation timestamps with its MP4 indexer](headers.md#checking-presentation-times-against-lerobot) on six fixed dataset revisions. [Robo-DM](https://arxiv.org/abs/2505.15558) studies storage formats, retrieval and decoding at training scale. Our measurements concern the bytes and frames needed for a single reproduction and the integrity of episode boundaries. They provide no evidence about training throughput.

@@ -160,3 +160,35 @@ test("only plain Hub IDs and supported Hub URLs are accepted", () => {
   ])
     assert.throws(() => parseID(bad));
 });
+
+test("audio and reordered frames require a complete presentation grid", async () => {
+  const cases = fileURLToPath(
+    new URL("../../tests/mp4_cases.py", import.meta.url),
+  );
+  execFileSync(process.env.PYTHON || "python", [cases, base]);
+  const paths = readdirSync(base).filter((path) => path.endsWith(".mp4"));
+  assert.ok(paths.length);
+  for (const path of paths) {
+    const count = Number(path.split("-")[0]);
+    const input = local(
+      new Map([
+        ["meta/info.json", ""],
+        ["videos/" + path, read(path)],
+      ]),
+    );
+    const sizes = [];
+    const source = {
+      read(...args) {
+        sizes.push(args[2]);
+        return input.read(...args);
+      },
+    };
+    const check = () => countFrames(source, "videos/" + path, 30);
+    if (count) assert.equal(await check(), count, path);
+    else await assert.rejects(check, /MP4/, path);
+    assert.ok(sizes.length <= 8);
+    assert.ok(Math.max(...sizes) <= 128 * 1024);
+    assert.ok(sizes.filter((n) => n > 1024).length <= 1);
+    if (path.includes("oversized")) assert.equal(Math.max(...sizes), 1024);
+  }
+});

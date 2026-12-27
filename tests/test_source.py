@@ -5,8 +5,10 @@ from types import SimpleNamespace
 
 import pytest
 import requests
+from mp4_cases import movie
 
 from robosnip import audit, capture
+from robosnip.audit import _header
 from robosnip.source import BLOCK, Source
 
 PIN = "3" * 40
@@ -201,3 +203,15 @@ def test_tiny_header_budget_and_fallback_accounting(monkeypatch, dataset):
         audit("test/data", max_bytes=total - 1)
     with pytest.raises(ValueError, match="budget"):
         audit("test/data", headers="pyav", max_bytes=total)
+
+
+def test_reordered_video_cannot_overrun_the_http_budget(monkeypatch):
+    calls = connection(monkeypatch, movie(241))
+    with Source("test/data", PIN) as src:
+        assert _header(src, "test.mp4", 30, "auto") == (241, "sparse")
+        total = src.received
+    assert 1 == sum(right - left + 1 > 1024 for _, _, left, right in calls)
+    with Source("test/data", PIN, total - 1) as src:
+        with pytest.raises(ValueError, match="budget"):
+            _header(src, "test.mp4", 30, "auto")
+        assert src.received == total - 1
