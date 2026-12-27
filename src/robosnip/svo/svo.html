@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"
+    />
+    <title>RoboSnip · DROID image alignment</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #132943;
+        --muted: #51687c;
+        --stroke: #d5dfe8;
+        --green: #007a63;
+        --red: #aa452e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f7fa;
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1072px;
+        margin: auto;
+        padding: 0 24px 38px;
+      }
+      header,
+      .bar,
+      .label,
+      nav,
+      .scrub,
+      .figs,
+      .foot,
+      .flex {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      .bar,
+      .label,
+      .foot {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid var(--stroke);
+        padding: 15px 0;
+        margin-bottom: 20px;
+      }
+      header strong {
+        font-size: 18px;
+        letter-spacing: -0.5px;
+      }
+      small,
+      footer,
+      .meta {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      header small {
+        font-weight: 600;
+      }
+      h1 {
+        font-size: clamp(24px, 3.2vw, 38px);
+        letter-spacing: -0.04em;
+        line-height: 1.12;
+        margin: 0 0 9px;
+      }
+      p,
+      figure {
+        margin: 0;
+      }
+      #counts {
+        color: var(--muted);
+      }
+      .bar {
+        margin: 22px 0 10px;
+        flex-wrap: wrap;
+      }
+      nav,
+      .flex {
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        min-height: 36px;
+        accent-color: #005db1;
+      }
+      button,
+      select,
+      input[type="number"] {
+        background: white;
+        border: 1px solid #c3d1de;
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      button,
+      select,
+      input[type="range"] {
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:enabled:hover {
+        background: #eaf3fd;
+        border-color: #4d83b6;
+      }
+      :focus-visible {
+        outline: 3px solid #0075c4;
+        outline-offset: 2px;
+      }
+      input[type="number"] {
+        width: 86px;
+      }
+      #decision {
+        font-weight: 680;
+      }
+      #decision small {
+        font-weight: 500;
+      }
+      .scrub {
+        gap: 10px;
+        margin: 3px 0 12px;
+      }
+      .scrub input {
+        min-width: 0;
+        flex: auto;
+        margin: 0;
+      }
+      .scrub button {
+        min-width: 42px;
+        font-size: 18px;
+        padding: 0 8px;
+      }
+      .figs {
+        align-items: stretch;
+        gap: 16px;
+      }
+      figure,
+      .panel {
+        background: white;
+        border-radius: 13px;
+        border: 1px solid var(--stroke);
+        box-shadow: 0 2px 3px #193c6205;
+      }
+      figure {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .label {
+        padding: 12px 15px;
+        font-weight: 690;
+      }
+      .label span {
+        font:
+          600 14px ui-monospace,
+          monospace;
+      }
+      .photo {
+        display: grid;
+        place-items: center;
+        background: #172538;
+        color: white;
+        aspect-ratio: 16/9;
+        text-align: center;
+        font-size: 13px;
+      }
+      .photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .desc {
+        padding: 10px 15px 13px;
+        line-height: 1.45;
+      }
+      .desc strong {
+        font-size: 18px;
+        display: block;
+      }
+      #clock {
+        color: var(--green);
+      }
+      #diff.bad {
+        color: var(--red);
+      }
+      .panel {
+        padding: 15px 18px;
+        margin: 15px 0;
+      }
+      #explain {
+        font-weight: 570;
+      }
+      code {
+        display: block;
+        padding: 10px 13px;
+        background: #edf3f8;
+        border-radius: 6px;
+        margin-top: 11px;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+        user-select: all;
+      }
+      a {
+        color: #125995;
+        text-underline-offset: 3px;
+      }
+      footer {
+        max-width: 90ch;
+        line-height: 1.65;
+      }
+      footer p {
+        margin: 9px 0;
+      }
+      @media (max-width: 680px) {
+        main {
+          padding: 0 12px 24px;
+        }
+        header {
+          margin-bottom: 15px;
+          padding: 10px 0;
+        }
+        header small {
+          display: none;
+        }
+        header strong {
+          font-size: 16px;
+        }
+        h1 {
+          font-size: 25px;
+        }
+        #counts {
+          font-size: 14px;
+        }
+        .figs {
+          gap: 7px;
+        }
+        .label {
+          padding: 8px 9px;
+          flex-direction: column;
+          align-items: start;
+          gap: 2px;
+          font-size: 13px;
+        }
+        .label span {
+          font-size: 12px;
+        }
+        .desc {
+          padding: 7px 9px;
+        }
+        .desc strong {
+          font-size: 15px;
+        }
+        .desc .meta {
+          font-size: 11px;
+          display: block;
+          overflow-wrap: anywhere;
+        }
+        .bar {
+          gap: 10px;
+          margin: 14px 0 2px;
+        }
+        nav {
+          gap: 6px;
+        }
+        button,
+        select,
+        input[type="number"] {
+          padding: 6px 8px;
+          font-size: 13px;
+        }
+        .scrub {
+          margin: 6px 0 10px;
+        }
+        .panel {
+          padding: 12px;
+          margin: 10px 0;
+        }
+        #decision,
+        #explain {
+          font-size: 14px;
+        }
+        footer {
+          font-size: 12px;
+        }
+        code {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="flex">
+          <strong>RoboSnip</strong><small> / DROID image alignment</small>
+        </div>
+        <label class="meta"
+          >Camera
+          <select id="camera" aria-label="Camera serial"></select
+        ></label>
+      </header>
+      <h1 id="headline"></h1>
+      <p id="counts"></p>
+      <div class="bar">
+        <div class="flex">
+          <label for="row">HDF5 row</label>
+          <input id="row" type="number" min="0" step="1" value="0" />
+          <span id="decision"></span>
+        </div>
+        <nav aria-label="Find a mismatch">
+          <button id="peak">Largest time error</button>
+          <button id="next">Next shift</button>
+          <button id="gap">Unresolved</button>
+        </nav>
+      </div>
+      <div class="scrub">
+        <button id="prev" aria-label="Previous HDF5 row">←</button>
+        <input
+          id="sl"
+          aria-label="HDF5 row slider"
+          type="range"
+          min="0"
+          step="1"
+          value="0"
+        />
+        <button id="forward" aria-label="Next HDF5 row">→</button>
+      </div>
+      <div class="figs">
+        <figure>
+          <figcaption class="label">
+            Same row number <span id="lf"></span>
+          </figcaption>
+          <div class="photo">
+            <img id="lp" alt="Same-numbered frame, left eye" /><span
+              id="lm"
+              hidden
+              >No frame here</span
+            >
+          </div>
+          <div class="desc">
+            <strong id="diff"></strong><span class="meta" id="lt"></span>
+          </div>
+        </figure>
+        <figure>
+          <figcaption class="label">
+            Timestamp match <span id="rf"></span>
+          </figcaption>
+          <div class="photo">
+            <img id="rp" alt="Frame matched by image time, left eye" /><span
+              id="rm"
+              hidden
+              >No unique match</span
+            >
+          </div>
+          <div class="desc">
+            <strong id="clock"></strong><span class="meta" id="rt"></span>
+          </div>
+        </figure>
+      </div>
+      <div class="panel" aria-live="polite">
+        <p id="explain"></p>
+        <p class="meta" id="reads"></p>
+        <code id="command"></code>
+      </div>
+      <footer>
+        <p>
+          The slider follows raw HDF5 rows, including skipped actions. The
+          elapsed time starts at the first policy start. Image times use the
+          camera timestamp floored to milliseconds. A match requires a single
+          occurrence on each side. The comparison concerns the recorded image
+          ID. It cannot establish the sensor’s true exposure time.
+        </p>
+        <p>
+          Both previews show the raw left eye, resized and JPEG compressed. The
+          command reads this camera from <b>CAMERA.svo</b> and the original
+          <b>trajectory.h5</b>. Choose a new output directory each time.
+        </p>
+        <p id="origin">
+          Private report. This file contains images and timestamps.
+        </p>
+      </footer>
+    </main>
+    <script type="application/json" id="data">
+      <!--DATA-->
+    </script>
+    <script>
+      "use strict";
+      const data = JSON.parse(document.getElementById("data").textContent);
+      const $ = (id) => document.getElementById(id);
+      const put = (id, value) => {
+        $(id).textContent = value;
+      };
+      const signed = (n) => (n > 0 ? "+" + n : String(n));
+      let camera, rows, at, peak;
+      function pic(side, i) {
+        const exists = i !== null && i < camera.photos.length;
+        $(side + "p").hidden = !exists;
+        $(side + "m").hidden = exists;
+        if (exists) {
+          $(side + "p").src = "data:image/jpeg;base64," + camera.photos[i];
+        } else {
+          $(side + "p").removeAttribute("src");
+        }
+        put(side + "f", exists ? "Frame " + i : "—");
+        put(side + "t", exists ? camera.received[i] + " ms" : "No image time");
+      }
+      function show(i) {
+        if (!Number.isSafeInteger(i) || i < 0 || i >= rows.length) {
+          $("row").value = at;
+          return;
+        }
+        at = i;
+        const r = rows[at];
+        $("row").value = $("sl").value = at;
+        $("prev").disabled = !i;
+        $("forward").disabled = i === rows.length - 1;
+        put(
+          "decision",
+          (r.at / 1000).toFixed(3) + " s · " + (r.skip ? "Skipped" : "Active"),
+        );
+        pic("l", i);
+        pic("r", r.sample);
+        put(
+          "diff",
+          r.delta === null
+            ? "Outside video"
+            : r.delta === 0
+              ? "Same time"
+              : Math.abs(r.delta) + " ms " + (r.delta < 0 ? "early" : "late"),
+        );
+        $("diff").classList.toggle("bad", r.delta !== 0);
+        put(
+          "clock",
+          r.sample !== null
+            ? "Exact to 1 ms"
+            : r.status === "missing"
+              ? "Missing"
+              : "Ambiguous",
+        );
+        const want = "Row " + i + " requests " + r.want + " ms. ";
+        put(
+          "explain",
+          want +
+            (r.sample === null
+              ? "Keep this row unresolved."
+              : i === r.sample
+                ? "The index and the image timestamp agree."
+                : "Use frame " + r.sample + " for this row.") +
+            (r.source !== null && r.source !== i
+              ? " Frame " + i + " belongs to row " + r.source + "."
+              : ""),
+        );
+        const info = [];
+        if (r.start !== null)
+          info.push("Same-index read start " + signed(r.start) + " ms");
+        if (r.sample !== null)
+          info.push("Matched read end " + signed(r.end) + " ms");
+        if (!camera.indexed)
+          info.push("No SVO footer. Only a prefix is known.");
+        put(
+          "reads",
+          info.length ? "Relative to policy start · " + info.join(" · ") : "",
+        );
+        $("command").hidden = r.skip || r.sample === null;
+        put(
+          "command",
+          "robosnip take CAMERA.svo --trajectory trajectory.h5 --row " +
+            i +
+            " --out row-" +
+            i,
+        );
+      }
+      function jump(test) {
+        for (let k = 1; k <= rows.length; k++) {
+          const i = (at + k) % rows.length;
+          if (test(rows[i])) {
+            show(i);
+            return;
+          }
+        }
+      }
+      const shifted = (r) => !r.skip && r.status === "shifted";
+      const missing = (r) => r.sample === null;
+      function loadCamera(start) {
+        camera = data[$("camera").value];
+        rows = camera.rows;
+        const active = rows.filter((r) => !r.skip);
+        const wrong = active.filter(shifted);
+        const same = rows.filter((r) => r.status === "same_index").length;
+        const largest = wrong.reduce(
+          (a, b) =>
+            a === null || Math.abs(b.delta ?? 0) > Math.abs(a.delta ?? 0)
+              ? b
+              : a,
+          null,
+        );
+        peak = rows.indexOf(largest);
+        $("row").max = $("sl").max = rows.length - 1;
+        put(
+          "headline",
+          rows.length +
+            " rows. " +
+            camera.photos.length +
+            " frames. " +
+            same +
+            " unique matches by index.",
+        );
+        put(
+          "counts",
+          active.length +
+            " active rows · " +
+            wrong.length +
+            " shifted · " +
+            active.filter(missing).length +
+            " unresolved",
+        );
+        $("peak").disabled = peak < 0;
+        $("next").disabled = !wrong.length;
+        $("gap").disabled = !rows.some(missing);
+        show(
+          start !== null &&
+            Number.isSafeInteger(start) &&
+            start >= 0 &&
+            start < rows.length
+            ? start
+            : Math.max(peak, 0),
+        );
+      }
+      for (const id of Object.keys(data)) $("camera").add(new Option(id, id));
+      $("camera").onchange = () => loadCamera(at);
+      $("sl").oninput = (e) => show(e.target.valueAsNumber);
+      $("row").onchange = (e) => show(e.target.valueAsNumber);
+      $("row").onkeydown = (e) => {
+        if (e.key === "Enter") show(e.target.valueAsNumber);
+      };
+      $("prev").onclick = () => show(at - 1);
+      $("forward").onclick = () => show(at + 1);
+      $("next").onclick = () => jump(shifted);
+      $("gap").onclick = () => jump(missing);
+      $("peak").onclick = () => show(peak);
+      const init = () =>
+        loadCamera(location.hash ? Number(location.hash.slice(1)) : null);
+      window.addEventListener("hashchange", init);
+      init();
+    </script>
+  </body>
+</html>

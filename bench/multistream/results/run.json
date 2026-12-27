@@ -1,0 +1,24 @@
+{
+  "full": true,
+  "revision": "ace8c161a68bc025c21a5f29f85b86a9a2c5e64b",
+  "parquet_sha256": "8b4d978eeeb99254ddead01e79ee70d95a0416e27438ca9438c89a1682598ae0",
+  "architecture": "aarch64",
+  "python": "3.12.12",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pyarrow": "27.0.0",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "gym-pusht": "0.1.8",
+    "gymnasium": "1.4.0",
+    "pymunk": "6.11.1",
+    "shapely": "2.2.0",
+    "embodied-sync": "0.1.3"
+  },
+  "rule_sha256": {
+    "latest": "c1be98b1e62bd50d8f349f4f81ad8de36b1704ebfe47440fdf861737736af86c",
+    "backoff": "510f702b328bcf2ea6dc5656c17f44701b8d84034f882d855165a08e5c146b9d",
+    "window": "c29f73fb5afdc9e874fac4a4ccdbaeaa23f011da8d479de8b8c3889b5e2e06d4",
+    "exact": "eb16f1027a4604c5f81f2cd19fb6f7e74445050cd0177b254c172702bcc5297f"
+  }
+}

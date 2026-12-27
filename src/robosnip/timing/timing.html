@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"
+    />
+    <title>RoboSnip · Sensor timing</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #102d35;
+        --muted: #546971;
+        --line: #d3e0e3;
+        --teal: #00735d;
+        --orange: #a04720;
+        --wash: #f3f7f7;
+        background: var(--wash);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      p,
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+      }
+      header {
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+      .wrap {
+        width: min(1140px, 94%);
+        margin: auto;
+      }
+      .head,
+      .flow,
+      .title,
+      .control {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .head {
+        height: 68px;
+        gap: 10px;
+      }
+      .head strong {
+        font-size: 21px;
+        letter-spacing: -0.8px;
+      }
+      .minor {
+        margin-left: auto;
+      }
+      .small,
+      small,
+      .minor,
+      .note {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .head .small {
+        border-left: 1px solid var(--line);
+        padding-left: 14px;
+        margin-left: 5px;
+      }
+      main {
+        padding: 26px 0 45px;
+      }
+      h1 {
+        font-size: clamp(25px, 3.2vw, 36px);
+        letter-spacing: -1.1px;
+        line-height: 1.25;
+        margin-bottom: 8px;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.4px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      .note {
+        max-width: 92ch;
+      }
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 1.15px;
+        text-transform: uppercase;
+        color: var(--teal);
+        font-weight: 750;
+      }
+      .panel {
+        margin-top: 19px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 3px 10px #23383904;
+      }
+      .upper {
+        display: grid;
+        grid-template-columns: 0.88fr 1.4fr;
+      }
+      .upper > div {
+        padding: 21px 24px;
+      }
+      .upper > div + div {
+        border-left: 1px solid var(--line);
+      }
+      .numbers {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin: 14px 0 8px;
+      }
+      .numbers strong {
+        display: block;
+        font-size: 26px;
+        line-height: 1.15;
+        letter-spacing: -1px;
+      }
+      .pass {
+        color: var(--teal);
+      }
+      .warn {
+        color: var(--orange);
+      }
+      .track {
+        display: flex;
+        height: 9px;
+        border-radius: 2px;
+        overflow: hidden;
+        background: var(--line);
+        margin: 15px 0;
+      }
+      .track i {
+        height: 100%;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        font-size: 14px;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid #b7cace;
+        padding: 7px 10px;
+        border-radius: 7px;
+        min-height: 36px;
+        max-width: 100%;
+      }
+      select,
+      button,
+      input[type="range"] {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--teal);
+        background: #e9faf6;
+      }
+      input:focus-visible,
+      select:focus-visible,
+      button:focus-visible {
+        outline: 3px solid #30ae99;
+        outline-offset: 2px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.46;
+      }
+      input[type="range"] {
+        accent-color: var(--teal);
+        padding: 0;
+        margin: 0;
+        flex: 1;
+        min-width: 75px;
+      }
+      #budget {
+        width: 105px;
+      }
+      .compare {
+        margin: 13px 0 10px;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: 114px 1fr 80px;
+        align-items: center;
+        gap: 11px;
+        margin: 8px 0;
+        font-size: 13px;
+      }
+      .bar b {
+        text-align: right;
+        font-size: 16px;
+      }
+      .bar div {
+        height: 12px;
+        background: var(--wash);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        background: #647f8d;
+        height: 100%;
+      }
+      #jointBar {
+        background: var(--teal);
+      }
+      .control {
+        margin-top: 11px;
+        font-size: 13px;
+        gap: 8px;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .panelhead {
+        padding: 17px 24px;
+        border-bottom: 1px solid var(--line);
+      }
+      #count {
+        font-weight: 600;
+      }
+      #epi,
+      #frame {
+        width: 84px;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      #slider {
+        width: 100%;
+        display: block;
+        min-height: 22px;
+        margin-top: 10px;
+      }
+      .body {
+        padding: 18px 24px;
+      }
+      .chip {
+        background: #e2f4ef;
+        color: var(--teal);
+        font-weight: 650;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 6px;
+      }
+      .chip.warn {
+        color: #88320c;
+        background: #fcece2;
+      }
+      code {
+        font:
+          13px ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      .clock {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        table-layout: fixed;
+        margin: 14px 0;
+      }
+      th {
+        text-align: left;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 550;
+        background: var(--wash);
+      }
+      td,
+      th {
+        padding: 10px;
+        border-bottom: 1px solid #e3ebed;
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+      }
+      td {
+        font-size: 13px;
+      }
+      td small {
+        display: block;
+        font-size: 12px;
+      }
+      .name {
+        width: 26%;
+      }
+      .which {
+        width: 21%;
+      }
+      .lane {
+        position: relative;
+        height: 39px;
+      }
+      .guide {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: #a9bdc1;
+      }
+      .seg {
+        height: 4px;
+        position: absolute;
+        border-radius: 2px;
+        min-width: 3px;
+        background: currentColor;
+      }
+      .seg:before,
+      .seg:after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 6px;
+        background: currentColor;
+        position: absolute;
+        top: -2px;
+        left: -2px;
+      }
+      .seg:after {
+        left: auto;
+        right: -2px;
+        background: white;
+        border: 2px solid currentColor;
+        box-sizing: border-box;
+      }
+      .seg.unbound:after {
+        display: none;
+      }
+      .axis {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+      }
+      .title {
+        justify-content: space-between;
+      }
+      .foot {
+        padding: 13px 24px;
+        background: #f9fbfb;
+        border-top: 1px solid var(--line);
+      }
+      #empty {
+        padding: 28px 24px;
+      }
+      #tip {
+        min-height: 1.5em;
+      }
+      .fine {
+        margin: 20px auto;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .fine summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      .fine p {
+        margin: 8px 0;
+      }
+      @media (max-width: 795px) {
+        .upper {
+          display: block;
+        }
+        .upper > div + div {
+          border-left: 0;
+          border-top: 1px solid var(--line);
+        }
+        .upper > div,
+        .panelhead,
+        .body,
+        .foot {
+          padding: 15px;
+        }
+        .head .minor {
+          display: none;
+        }
+        .head {
+          height: 59px;
+        }
+        .numbers {
+          grid-template-columns: 1fr 1fr 1fr 1fr;
+        }
+        .numbers strong {
+          font-size: 21px;
+        }
+        .numbers small {
+          font-size: 11px;
+        }
+        .drawing {
+          display: none;
+        }
+        .which {
+          width: 34%;
+        }
+        .name {
+          width: 32%;
+        }
+        td,
+        th {
+          font-size: 12px;
+          padding: 8px 5px;
+        }
+        td small,
+        td code {
+          font-size: 11px;
+        }
+        main {
+          padding-top: 20px;
+        }
+        .bar {
+          grid-template-columns: 101px 1fr 66px;
+          gap: 6px;
+        }
+        .control {
+          gap: 6px;
+        }
+        #filter {
+          max-width: 100%;
+        }
+        .tools {
+          font-size: 13px;
+        }
+        #epi,
+        #frame {
+          width: 62px;
+        }
+        .body .flow {
+          gap: 7px;
+        }
+        .head .small {
+          font-size: 12px;
+        }
+        .numbers {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 530px) {
+        .tools .spacer {
+          flex: 1 0 100%;
+          height: 0;
+        }
+        #count {
+          flex: 1;
+          text-align: center;
+        }
+        #prev,
+        #next {
+          width: 60px;
+        }
+      }
+      @media (max-width: 385px) {
+        .numbers {
+          grid-template-columns: 1fr 1fr;
+        }
+        .head .small {
+          padding-left: 9px;
+        }
+        .head {
+          gap: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap head">
+        <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#0c2931" />
+          <g
+            fill="none"
+            stroke-width="3.3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#fff" d="M16 10H9v20h7M24 30h7V10h-7" />
+            <path stroke="#68e6c2" d="m23 13-6 14" />
+          </g></svg
+        ><strong>RoboSnip</strong><span class="small">Sensor timing</span
+        ><span class="minor">Offline report · no sensor payloads</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <p class="eyebrow" id="source"></p>
+      <h1>Which inputs were ready in time?</h1>
+      <p id="scope" class="note"></p>
+      <div class="panel upper">
+        <div>
+          <h2 id="total"></h2>
+          <p class="small" id="limits"></p>
+          <div class="numbers" id="numbers"></div>
+          <div class="track" id="strip"></div>
+          <p class="small" id="action"></p>
+        </div>
+        <div>
+          <div class="title">
+            <h2>Age budget</h2>
+            <button id="reset">Reset</button>
+          </div>
+          <p class="small" id="budgetHelp">
+            Preview the number of complete rows at a different maximum age.
+          </p>
+          <div class="control">
+            <input
+              type="range"
+              min="0"
+              id="age"
+              aria-label="Maximum age in milliseconds"
+            /><label
+              ><input
+                id="budget"
+                aria-label="Age in milliseconds"
+                type="number"
+                min="0"
+                step="any"
+              />
+              ms</label
+            >
+          </div>
+          <div class="compare">
+            <div class="bar">
+              <span>Latest by stream</span>
+              <div><i id="latestBar"></i></div>
+              <b id="latest"></b>
+            </div>
+            <div class="bar">
+              <span>Hold last valid set</span>
+              <div><i id="holdBar"></i></div>
+              <b id="hold"></b>
+            </div>
+            <div class="bar pass">
+              <strong id="strategy">Joint selection</strong>
+              <div><i id="jointBar"></i></div>
+              <b id="joint"></b>
+            </div>
+          </div>
+          <p class="small" id="difference" aria-live="polite"></p>
+        </div>
+      </div>
+      <details class="panel body" id="ages">
+        <summary style="cursor: pointer; font-weight: 650">
+          Age by stream · saved proposals
+        </summary>
+        <p class="small">
+          Mean age at decision on the same complete rows. The baseline takes the
+          latest available capture per stream, even when those inputs would
+          exceed the span limit.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Stream</th>
+              <th>Latest</th>
+              <th>Proposed</th>
+              <th>Older on</th>
+              <th>Extra p95</th>
+            </tr>
+          </thead>
+          <tbody id="ageRows"></tbody>
+        </table>
+      </details>
+      <section class="panel">
+        <div class="panelhead">
+          <div class="title">
+            <h2>Decision rows</h2>
+            <select id="filter" aria-label="Filter decision rows">
+              <option value="all">All rows</option>
+              <option value="issues">Original needs review</option>
+              <option value="extra">Additional vs latest</option>
+              <option value="beyondHold">Additional vs hold</option>
+              <option value="repeats">Same set as previous tick</option>
+              <option value="changed">Proposal differs</option>
+              <option value="blocked">No complete proposal</option>
+              <option value="clock">Clock conflict</option>
+            </select>
+          </div>
+          <div class="tools">
+            <label
+              >Episode <input inputmode="numeric" id="epi" value="0"
+            /></label>
+            <label
+              >Frame <input inputmode="numeric" id="frame" value="0" /></label
+            ><button id="go">Go</button> <span class="spacer"></span
+            ><button id="prev" aria-label="Previous row">←</button
+            ><span id="count" class="small"></span
+            ><button id="next" aria-label="Next row">→</button>
+          </div>
+          <input id="slider" type="range" min="0" aria-label="Selected row" />
+          <p class="small" id="tip"></p>
+        </div>
+        <div id="empty" hidden>No rows match this filter.</div>
+        <div id="detail">
+          <div class="body">
+            <div class="flow">
+              <span id="status" class="chip"></span
+              ><span id="proposed" class="chip"></span>
+              <span id="repeat" class="chip" hidden>Repeats previous set</span>
+            </div>
+            <div class="clock">
+              <span id="tick"></span><span id="cutoff"></span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th class="name">Stream</th>
+                  <th class="which">Original</th>
+                  <th class="which">Proposed</th>
+                  <th class="drawing">
+                    <div class="axis">
+                      <span id="left"></span><span id="right"></span>
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="sensors"></tbody>
+            </table>
+            <p id="legend" class="small drawing">
+              The line marks the cutoff. Solid dots mark capture, open dots mark
+              guaranteed availability. Times are relative to the decision.
+            </p>
+          </div>
+          <p class="foot small" id="foot"></p>
+        </div>
+      </section>
+      <details class="fine">
+        <summary>How to read this report</summary>
+        <p>
+          Each row keeps the same action. Latest takes the newest capture
+          available by the cutoff for each stream. Joint selection also enforces
+          the span between captures. It first minimizes the oldest age and then
+          the span. Both can reuse an input.
+        </p>
+        <p>
+          The age preview leaves the row inspector and CSV proposals at their
+          original settings. A proposal describes a possible assignment. Check
+          task performance before applying it. A clock conflict withholds
+          proposals for that episode.
+        </p>
+        <p>
+          A negative time precedes the decision. An interval gives the earliest
+          and latest possible time of availability. Unknown availability is
+          excluded from proposals. Long sensor names can be inspected by
+          hovering over them. This report contains source times and IDs, so
+          check them before sharing.
+        </p>
+      </details>
+      <noscript
+        >Enable JavaScript or open rows.csv to review the assignments.</noscript
+      >
+    </main>
+    <script type="application/json" id="data">
+      <!--SOURCE-->
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const { summary: S, streams, rows } = JSON.parse($("data").textContent);
+      const kind = S.source?.kind;
+      const txt = (id, value) => ($(id).textContent = value);
+      const fmt = (n) => n.toLocaleString("en-US");
+      const ms = (t) =>
+        t === null ? "—" : String(Math.round(Number(t) / 1e3) / 1e3) + " ms";
+      const rel = (s, t) => (s === null ? null : BigInt(s) - BigInt(t));
+      const num = (t) => (t === null ? null : Number(t) / 1e6);
+      const words = (s) => s.split("_").join(" ");
+      const add = (parent, tag, text, cls = "") => {
+        const el = document.createElement(tag);
+        el.className = cls;
+        el.textContent = text;
+        parent.append(el);
+        return el;
+      };
+      const color = {
+        ok: "#00735d",
+        violation: "#bd5728",
+        unknown: "#b28930",
+        clock_conflict: "#635c85",
+      };
+      $("ages").hidden = !S.age_costs.length;
+      for (const c of S.age_costs) {
+        const tr = add($("ageRows"), "tr", "");
+        add(tr, "td", c.stream);
+        add(tr, "td", ms(c.latest_mean_age_ns));
+        add(tr, "td", ms(c.proposed_mean_age_ns), c.older ? "warn" : "pass");
+        add(tr, "td", fmt(c.older) + " / " + fmt(c.rows));
+        add(tr, "td", ms(c.extra_p95_ns));
+      }
+      const modes = {
+        dual_example: [
+          "DualArxR5a · replay of the first 200 commands",
+          "Four cameras and arm state. Latest by stream uses the freshest capture logged by each command. Joint selection also limits the time between captures. These log times simulate availability and decision deadlines.",
+        ],
+        droid: [
+          "DROID · camera timestamps",
+          "Capture times are estimates. Camera pixels are available between grab completion and policy start. Skipped actions are excluded.",
+        ],
+        selected_only: [
+          "Selection trace",
+          "Only samples present in the selected rows can be proposed. Include an observation catalog to consider unused frames.",
+        ],
+        mcap_replay: [
+          "MCAP · hypothetical " + S.source?.reference + " replay",
+          "One episode. Sensor Headers stand in for capture. Log times stand in for availability and decision. These assignments simulate a conversion. Actual policy timing is unknown.",
+        ],
+        catalog: [
+          "Observation catalog",
+          "Training rows are paired with recorded source IDs. Availability comes from the input trace. All times must share a clock.",
+        ],
+      };
+      const [label, desc] = modes[kind] || modes.catalog;
+      txt("source", label);
+      txt(
+        "scope",
+        desc + (S.keep_valid ? " Valid original rows are preserved." : ""),
+      );
+      txt(
+        "total",
+        fmt(S.rows) +
+          " rows · " +
+          fmt(S.episodes) +
+          (S.episodes === 1 ? " episode" : " episodes"),
+      );
+      if (kind === "dual_example") {
+        const info = add(
+          document.querySelector("main"),
+          "p",
+          "Adapted from IO-AI’s DualArxR5a timestamps. ",
+          "fine",
+        );
+        for (const [text, href] of [
+          [
+            " Source recording ",
+            "https://huggingface.co/datasets/io-intelligence/FoldingTShirt_DualArxR5a_Samples/tree/8b69c5b0fea2f6d923380416244dd47709ff3430",
+          ],
+          [" Apache 2.0 ", "./timing-license.txt"],
+          [
+            " Try your own log ",
+            "https://github.com/sige0002/robosnip/blob/main/docs/timing.md",
+          ],
+        ]) {
+          const link = add(info, "a", text, "pass");
+          link.href = href;
+          link.rel = "noopener noreferrer";
+          link.target = "_blank";
+        }
+      }
+      const lim = (v) => (v === null ? "open" : ms(v));
+      txt(
+        "limits",
+        "Age " +
+          lim(S.max_age_ns) +
+          " · Span " +
+          lim(S.max_skew_ns) +
+          " · Lead " +
+          ms(S.lead_ns),
+      );
+      for (const [k, name] of Object.entries({
+        ok: "Within limits",
+        violation: "Violation",
+        unknown: "Unknown",
+        clock_conflict: "Clock conflict",
+      })) {
+        const n = S.status[k] || 0,
+          item = add($("numbers"), "div", "");
+        add(item, "strong", fmt(n)).style.color = color[k];
+        add(item, "small", name);
+        const bar = add($("strip"), "i", "");
+        bar.style.width = (100 * n) / S.rows + "%";
+        bar.style.backgroundColor = color[k];
+      }
+      const complete = S.proposal.complete || 0;
+      txt(
+        "action",
+        fmt(complete) +
+          " complete proposals · " +
+          fmt(S.distinct_proposals) +
+          " distinct sets · " +
+          fmt(S.repeated_proposals) +
+          " repeat the previous set · " +
+          fmt(S.changed_rows) +
+          " rows would change.",
+      );
+      const sortedValues = (i) =>
+        rows
+          .filter((r) => r[i] !== null)
+          .map((r) => num(r[i]))
+          .sort((a, b) => a - b);
+      const latest = sortedValues(8),
+        hold = sortedValues(13),
+        joint = sortedValues(9);
+      const maxAge = Math.max(
+        1,
+        Math.ceil(joint.at(-1) || 0),
+        Math.ceil(num(S.max_age_ns) || 0),
+      );
+      const original = num(S.max_age_ns) ?? maxAge;
+      const slider = $("age"),
+        budget = $("budget");
+      slider.max = String(maxAge);
+      slider.step = "any";
+      if (S.max_skew_ns === null) txt("strategy", "Proposed");
+      function count(list, w) {
+        let lo = 0,
+          hi = list.length;
+        while (lo < hi) {
+          const mid = Math.floor((lo + hi) / 2);
+          if (list[mid] <= w) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo;
+      }
+      function choose(w, typing = false) {
+        if (!Number.isFinite(w) || w < 0) return;
+        slider.value = w;
+        if (!typing) budget.value = Number(w.toFixed(6));
+        const a = count(latest, w),
+          h = count(hold, w),
+          b = count(joint, w);
+        txt("latest", fmt(a));
+        txt("hold", fmt(h));
+        txt("joint", fmt(b));
+        $("latestBar").style.width = (100 * a) / S.rows + "%";
+        $("holdBar").style.width = (100 * h) / S.rows + "%";
+        $("jointBar").style.width = (100 * b) / S.rows + "%";
+        txt(
+          "difference",
+          "+" +
+            fmt(b - h) +
+            " vs holding the last valid set of latest inputs, +" +
+            fmt(b - a) +
+            " vs latest alone. " +
+            (w === original
+              ? ""
+              : "Preview only. The saved proposals stay fixed."),
+        );
+      }
+      slider.oninput = () => choose(Number(Number(slider.value).toFixed(3)));
+      budget.oninput = () => choose(budget.valueAsNumber, true);
+      $("reset").onclick = () => choose(original);
+      choose(original);
+      const filters = {
+        all: () => true,
+        issues: (r) => r[4] !== "ok",
+        extra: (r) => r[6] === "complete" && r[8] === null,
+        beyondHold: (r) => r[6] === "complete" && !r[15],
+        repeats: (r) => r[14],
+        changed: (r) => r[7] > 0,
+        blocked: (r) => r[6] !== "complete",
+        clock: (r) => r[4] === "clock_conflict",
+      };
+      let group = rows,
+        idx = 0;
+      const bar = $("slider");
+      const limit = (x, a, b) => Math.min(Math.max(x, a), b);
+      function show(pos) {
+        const empty = !group.length;
+        idx = limit(pos, 0, Math.max(0, group.length - 1));
+        $("detail").hidden = empty;
+        $("empty").hidden = !empty;
+        bar.disabled = empty;
+        bar.max = Math.max(0, group.length - 1);
+        bar.value = idx;
+        $("prev").disabled = idx === 0;
+        $("next").disabled = idx >= group.length - 1;
+        txt("count", fmt(empty ? 0 : idx + 1) + " / " + fmt(group.length));
+        txt(
+          "tip",
+          "View saved with " +
+            lim(S.max_age_ns) +
+            " age limit and " +
+            lim(S.max_skew_ns) +
+            " span limit.",
+        );
+        if (empty) return;
+        const [
+          episode,
+          frame,
+          t,
+          cut,
+          status,
+          flags,
+          reason,
+          changed,
+          ,
+          ,
+          samples,
+          age,
+          skew,
+        ] = group[idx];
+        $("epi").value = episode;
+        $("frame").value = frame;
+        $("repeat").hidden = !group[idx][14];
+        const blocked = status === "clock_conflict";
+        txt("tick", "Decision " + t + " ns");
+        txt("cutoff", "Cutoff " + cut + " ns");
+        txt(
+          "status",
+          blocked
+            ? "Clock conflict"
+            : status === "ok"
+              ? "Within limits"
+              : words(flags.split("|").join(" · ")),
+        );
+        $("status").classList.toggle("warn", status !== "ok");
+        txt(
+          "proposed",
+          reason === "complete"
+            ? changed
+              ? changed + " changed"
+              : "Same inputs"
+            : "No proposal · " + words(reason),
+        );
+        $("proposed").classList.toggle("warn", reason !== "complete");
+        const stamps = [0, num(rel(cut, t))];
+        for (const c of samples)
+          for (const k of [2, 4, 7, 8])
+            if (c[k] !== null) stamps.push(num(rel(c[k], t)));
+        let left = 0,
+          right = 0;
+        for (const s of stamps) {
+          left = Math.min(left, s);
+          right = Math.max(right, s);
+        }
+        const pad = Math.max(0.001, (right - left) * 0.06);
+        left -= pad;
+        right += pad;
+        const pct = (x) => (100 * (num(rel(x, t)) - left)) / (right - left);
+        txt("left", ms(left * 1e6));
+        txt("right", ms(right * 1e6));
+        $("sensors").replaceChildren();
+        function lane(box, a, b, first) {
+          if (a === null || blocked) return;
+          const line = add(
+            box,
+            "div",
+            "",
+            "seg " + (first ? "warn" : "pass") + (b === null ? " unbound" : ""),
+          );
+          line.style.top = first ? "9px" : "27px";
+          line.style.left = pct(a) + "%";
+          line.style.width =
+            (b === null ? 0 : Math.max(0, pct(b) - pct(a))) + "%";
+          line.title =
+            "Capture " + a + " ns · Latest ready " + (b ?? "unknown") + " ns";
+        }
+        for (const [
+          number,
+          key,
+          cap,
+          low,
+          avail,
+          state,
+          suggested,
+          cap2,
+          avail2,
+          reused,
+        ] of samples) {
+          const tr = add($("sensors"), "tr", ""),
+            topic = streams[number];
+          const short = topic
+            .replace("/color/image_raw/compressed", "")
+            .replace(/^\//, "");
+          const name = add(tr, "td", short);
+          name.title = topic;
+          if (reused) add(name, "small", "Reused");
+          const original = add(tr, "td", ""),
+            after = add(tr, "td", "");
+          add(original, "code", key === null ? "Missing" : "#" + key, "warn");
+          add(original, "small", words(state));
+          if (cap !== null && !blocked) {
+            add(original, "small", "Capture " + ms(rel(cap, t)));
+            if (avail !== null && low !== avail)
+              add(
+                original,
+                "small",
+                "Ready " + ms(rel(low, t)) + " to " + ms(rel(avail, t)),
+              );
+            else add(original, "small", "Ready " + ms(rel(avail, t)));
+          }
+          add(
+            after,
+            "code",
+            suggested === null ? "—" : "#" + suggested,
+            "pass",
+          );
+          if (cap2 !== null) {
+            add(after, "small", "Capture " + ms(rel(cap2, t)));
+            add(after, "small", "Ready by " + ms(rel(avail2, t)));
+          }
+          const drawing = add(tr, "td", "", "drawing");
+          const box = add(drawing, "div", "", "lane");
+          if (!blocked)
+            add(box, "div", "", "guide").style.left = pct(cut) + "%";
+          lane(box, cap, avail, true);
+          lane(box, cap2, avail2, false);
+        }
+        const jump = S.clock_reversals.find(
+          (x) => String(x.episode_index) === episode,
+        );
+        txt(
+          "foot",
+          blocked
+            ? "Episode held for review. " +
+                (jump
+                  ? "Decision clock moved " +
+                    ms(jump.delta_ns) +
+                    " at frame " +
+                    jump.frame_index +
+                    ". "
+                  : "") +
+                "Check the time base before comparing streams."
+            : reason === "complete"
+              ? "Proposed oldest age " +
+                ms(age) +
+                " · Capture span " +
+                ms(skew) +
+                ". Original action and decision time stay fixed."
+              : "There is no complete proposal under the saved constraints. Check the catalog, availability bounds and clock assumptions.",
+        );
+      }
+      function jump() {
+        const found = rows.find(
+          (r) =>
+            r[0] === $("epi").value.trim() && r[1] === $("frame").value.trim(),
+        );
+        if (!found) {
+          txt(
+            "tip",
+            "This episode and frame pair is absent. Check the source row IDs.",
+          );
+          return;
+        }
+        group = rows;
+        $("filter").value = "all";
+        show(rows.indexOf(found));
+      }
+      $("filter").onchange = () => {
+        group = rows.filter(filters[$("filter").value]);
+        show(0);
+      };
+      $("go").onclick = jump;
+      for (const input of [$("epi"), $("frame")])
+        input.onkeydown = (e) => {
+          if (e.key === "Enter") jump();
+        };
+      $("prev").onclick = () => show(idx - 1);
+      $("next").onclick = () => show(idx + 1);
+      bar.oninput = () => show(Number(bar.value));
+      const start = rows.findIndex(filters.extra);
+      show(start >= 0 ? start : Math.max(0, rows.findIndex(filters.issues)));
+    </script>
+  </body>
+</html>

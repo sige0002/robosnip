@@ -1,0 +1,22 @@
+[
+  {
+    "file": "251107_094727.mcap",
+    "source": "https://huggingface.co/datasets/io-intelligence/FoldingTShirt_DualArxR5a_Samples/resolve/8b69c5b0fea2f6d923380416244dd47709ff3430/data/livingroom_T-shirt_folding_DualArxR5a_251107_094727_0.mcap",
+    "sha256": "fb927e9d8685b2a77c98570bbd896fea221c177e550ebd98b4e776af1a3ba0e9"
+  },
+  {
+    "file": "251110_114131.mcap",
+    "source": "https://huggingface.co/datasets/io-intelligence/FoldingTShirt_DualArxR5a_Samples/resolve/8b69c5b0fea2f6d923380416244dd47709ff3430/data/livingroom_T-shirt_folding_DualArxR5a_251110_114131_0.mcap",
+    "sha256": "3006006a2f1e8793d9b8edf8ede93c6130e9bdb105a62d9b0085e1a43c40f43c"
+  },
+  {
+    "file": "251110_173213.mcap",
+    "source": "https://huggingface.co/datasets/io-intelligence/FoldingTShirt_DualArxR5a_Samples/resolve/8b69c5b0fea2f6d923380416244dd47709ff3430/data/livingroom_T-shirt_folding_DualArxR5a_251110_173213_0.mcap",
+    "sha256": "43ec38b592b95bfa7cbdedf490b379dc8d11030a5911bfb7e07da008e313b69b"
+  },
+  {
+    "file": "260130_095315.mcap",
+    "source": "https://huggingface.co/datasets/io-intelligence/FoldingTShirt_DualArxR5a_Samples/resolve/8b69c5b0fea2f6d923380416244dd47709ff3430/data/livingroom_T-shirt_folding_DualArxR5a_260130_095315_0.mcap",
+    "sha256": "486ac0747e4b9e1efc880edd17ab33c174095991877cba9fae4b3a5722f03d59"
+  }
+]

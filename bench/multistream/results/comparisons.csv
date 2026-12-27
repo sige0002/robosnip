@@ -1,0 +1,17 @@
+regime,contrast,ref_train,ref_deploy,new_train,new_deploy,wins,losses,delta_pp,lower_pp,upper_pp,peak_delta,peak_lower,peak_upper
+agent-fast,primary,latest,latest,window,window,69,82,-2.708333,-16.875,10.005208,-0.097385,-0.188873,-0.013526
+agent-fast,train_only,latest,latest,window,latest,108,68,8.333333,-1.041667,17.708333,-0.060145,-0.15031,0.021313
+agent-fast,deploy_only,latest,latest,latest,window,13,101,-18.333333,-27.291667,-9.583333,-0.317734,-0.375596,-0.263374
+agent-fast,backoff,latest,latest,backoff,backoff,63,80,-3.541667,-13.125,4.791667,-0.102157,-0.179556,-0.028073
+agent-fast,exact,latest,latest,exact,exact,40,88,-10.0,-22.083333,2.291667,-0.111152,-0.195159,-0.033168
+agent-fast,vs_backoff,backoff,backoff,window,window,64,60,0.833333,-8.541667,10.208333,0.004772,-0.058014,0.063391
+agent-fast,vs_exact,exact,exact,window,window,76,41,7.291667,-2.708333,17.708333,0.013767,-0.054823,0.083274
+agent-fast,clean_switch,clean,latest,clean,window,0,37,-7.708333,-11.875,-4.166667,-0.445003,-0.501126,-0.39123
+object-fast,primary,latest,latest,window,window,52,52,0.0,-10.208333,9.791667,0.016008,-0.053905,0.084541
+object-fast,train_only,latest,latest,window,latest,41,51,-2.083333,-11.25,7.088542,-0.015931,-0.085148,0.050144
+object-fast,deploy_only,latest,latest,latest,window,26,55,-6.041667,-12.916667,0.625,-0.09006,-0.138688,-0.044479
+object-fast,backoff,latest,latest,backoff,backoff,55,54,0.208333,-9.791667,9.796875,0.0209,-0.049897,0.086197
+object-fast,exact,latest,latest,exact,exact,46,49,-0.625,-8.125,6.880208,0.021772,-0.041705,0.084421
+object-fast,vs_backoff,backoff,backoff,window,window,54,55,-0.208333,-10.416667,10.0,-0.004893,-0.05812,0.046793
+object-fast,vs_exact,exact,exact,window,window,52,49,0.625,-6.041667,8.333333,-0.005764,-0.080422,0.064374
+object-fast,clean_switch,clean,latest,clean,window,0,0,0.0,0.0,0.0,-0.01469,-0.029651,-0.000236

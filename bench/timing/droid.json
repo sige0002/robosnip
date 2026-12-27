@@ -1,0 +1,392 @@
+[
+  {
+    "file": "AUTOLab-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/AUTOLab/success/2023-07-07/Fri_Jul__7_09%3A42%3A23_2023/trajectory.h5?generation=1710756448130575",
+    "sha256": "d292db4426cb2ea3f3b80b992fa2dfadae792e3f57b378ad9291ce82dfc10b7a"
+  },
+  {
+    "file": "AUTOLab-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/AUTOLab/success/2023-07-07/Fri_Jul__7_09%3A43%3A39_2023/trajectory.h5?generation=1710756448162195",
+    "sha256": "31a02df5ec1686686cf96f65ebe1384c8ced5c52bd35a75b058ecbd9ed438761"
+  },
+  {
+    "file": "AUTOLab-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/AUTOLab/success/2023-07-07/Fri_Jul__7_09%3A44%3A34_2023/trajectory.h5?generation=1710756448227576",
+    "sha256": "b2ca09a9ed48b08e571298eacbcc56ed79d8696d9cd4e22eb55952d937773f36"
+  },
+  {
+    "file": "AUTOLab-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/AUTOLab/failure/2023-07-07/Fri_Jul__7_09%3A45%3A39_2023/trajectory.h5?generation=1710756229283371",
+    "sha256": "cde5237ada505c50f672ee98c54af289376cf7810294e0a2e01b34317d88597a"
+  },
+  {
+    "file": "AUTOLab-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/AUTOLab/failure/2023-07-07/Fri_Jul__7_09%3A48%3A37_2023/trajectory.h5?generation=1710756229600061",
+    "sha256": "9324cce35e09799a9196502dd46f5983ae348d4ab3da14d9cd0b4140b1813a61"
+  },
+  {
+    "file": "AUTOLab-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/AUTOLab/failure/2023-07-07/Fri_Jul__7_09%3A49%3A13_2023/trajectory.h5?generation=1710756229729900",
+    "sha256": "ed612af842592d46702f008affa86faf927eb87716428d74c2db35f27385abea"
+  },
+  {
+    "file": "CLVR-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/CLVR/success/2023-05-09/Tue_May__9_01%3A17%3A11_2023/trajectory.h5?generation=1710756920770938",
+    "sha256": "ca0fcb5202a4e42677e137269d8a3bd90b9c0a12c3237a25555cada41e01010f"
+  },
+  {
+    "file": "CLVR-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/CLVR/success/2023-05-09/Tue_May__9_01%3A19%3A20_2023/trajectory.h5?generation=1710756920863165",
+    "sha256": "e5ceecbfae641fabd7034cfa612696fccf70aa53567553129e189ee3834ba5b7"
+  },
+  {
+    "file": "CLVR-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/CLVR/success/2023-05-09/Tue_May__9_01%3A19%3A51_2023/trajectory.h5?generation=1710756920940866",
+    "sha256": "f25c85eda580841d2cda9cc791f0b455b170f8680fb426bf1d0d219051db46b1"
+  },
+  {
+    "file": "CLVR-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/CLVR/failure/2023-05-09/Tue_May__9_01%3A15%3A35_2023/trajectory.h5?generation=1710756887915136",
+    "sha256": "ab3679cb6938abbbce958c99b429d55c673b8f32cba450f05e2d06df54f495a2"
+  },
+  {
+    "file": "CLVR-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/CLVR/failure/2023-05-09/Tue_May__9_01%3A16%3A47_2023/trajectory.h5?generation=1710756888021647",
+    "sha256": "0211885b6ba4adcdd59fc8807a96e897496b9fb84adc357edfa82a5a1fd98097"
+  },
+  {
+    "file": "CLVR-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/CLVR/failure/2023-05-09/Tue_May__9_01%3A17%3A53_2023/trajectory.h5?generation=1710756888066472",
+    "sha256": "8af09a9d554b41171ab5b64221c49172cc95cef7f2c01dd771c98aceb3211b2f"
+  },
+  {
+    "file": "GuptaLab-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/GuptaLab/success/2023-04-20/Thu_Apr_20_12%3A41%3A59_2023/trajectory.h5?generation=1710757313146961",
+    "sha256": "35f84b8f5818fe0f732fdf5f7c030572c5a1afbacbd702faee79b038d1807a0b"
+  },
+  {
+    "file": "GuptaLab-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/GuptaLab/success/2023-04-20/Thu_Apr_20_12%3A45%3A08_2023/trajectory.h5?generation=1710757313209775",
+    "sha256": "d730006c5d09cdfde7c9ade4362ba2e69ab7f3f5d30f45823993d86134f9d438"
+  },
+  {
+    "file": "GuptaLab-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/GuptaLab/success/2023-04-20/Thu_Apr_20_12%3A45%3A35_2023/trajectory.h5?generation=1710757313254531",
+    "sha256": "ede7265f3b0b60c61ea3917729f5f1871529675f4b696594c7afc79351c3695f"
+  },
+  {
+    "file": "GuptaLab-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/GuptaLab/failure/2023-04-20/Thu_Apr_20_12%3A38%3A18_2023/trajectory.h5?generation=1710757299912866",
+    "sha256": "6b98fe9931dae7dec2080b4de7be56528ef7ae3285dc11525023e85b129c5144"
+  },
+  {
+    "file": "GuptaLab-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/GuptaLab/failure/2023-04-20/Thu_Apr_20_12%3A38%3A54_2023/trajectory.h5?generation=1710757299995648",
+    "sha256": "53da4c6357266e304ef28c6f104f1dd425d4108320b2789d88ddae6161d58f95"
+  },
+  {
+    "file": "GuptaLab-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/GuptaLab/failure/2023-04-20/Thu_Apr_20_12%3A42%3A33_2023/trajectory.h5?generation=1710757300038808",
+    "sha256": "4c524e9e1684648a15e4f0293231da54386b3efeb1df83c2aeea7cea3168e591"
+  },
+  {
+    "file": "ILIAD-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/ILIAD/success/2023-04-19/Wed_Apr_19_16%3A19%3A43_2023/trajectory.h5?generation=1710757492209648",
+    "sha256": "ceab3a977813d3145f1850ae7a7929036a2d5db2cb08beccf2b7cb73303d323c"
+  },
+  {
+    "file": "ILIAD-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/ILIAD/success/2023-04-19/Wed_Apr_19_16%3A20%3A23_2023/trajectory.h5?generation=1710757492308090",
+    "sha256": "6c0735c644adc70ee7d29e31a3c6fb3253c557820074fc461d42211c0548d582"
+  },
+  {
+    "file": "ILIAD-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/ILIAD/success/2023-04-19/Wed_Apr_19_16%3A21%3A09_2023/trajectory.h5?generation=1710757492338209",
+    "sha256": "a51694d2ccdeac4392ec2cfd85575316025ad9739e2938e40cc1911e4c539a84"
+  },
+  {
+    "file": "ILIAD-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/ILIAD/failure/2023-04-19/Wed_Apr_19_16%3A18%3A44_2023/trajectory.h5?generation=1710757405070686",
+    "sha256": "886208d6578c254d2d7e30142594aa0e38a90e113118f306ba3be0902f6ada6f"
+  },
+  {
+    "file": "ILIAD-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/ILIAD/failure/2023-04-19/Wed_Apr_19_16%3A34%3A20_2023/trajectory.h5?generation=1710757405119123",
+    "sha256": "f818801504749822bd9b28fcb7984fd114018f2b71326163a35106dabf026e05"
+  },
+  {
+    "file": "ILIAD-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/ILIAD/failure/2023-04-19/Wed_Apr_19_16%3A42%3A25_2023/trajectory.h5?generation=1710757405176929",
+    "sha256": "6d6b84889aaac0a8f5a1a76c7ee5443dcc51f8ff4b83cde1c0b04cb53e310501"
+  },
+  {
+    "file": "IPRL-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IPRL/success/2023-02-28/Tue_Feb_28_20%3A25%3A47_2023/trajectory.h5?generation=1710757733361032",
+    "sha256": "75c371db360e8bd40264f1b812be48bfb999a2b6f742f2c215ff606067108c95"
+  },
+  {
+    "file": "IPRL-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IPRL/success/2023-02-28/Tue_Feb_28_20%3A30%3A07_2023/trajectory.h5?generation=1710757733390195",
+    "sha256": "7de390c652dc60d525bb7701f9abc708552fcb3b5f3b47329b2f23eaa022d05c"
+  },
+  {
+    "file": "IPRL-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IPRL/success/2023-02-28/Tue_Feb_28_20%3A31%3A42_2023/trajectory.h5?generation=1710757733448246",
+    "sha256": "91c61bdeaf7a21bcf38c8cc299df64b78f830be18a43061948c9405997d738c0"
+  },
+  {
+    "file": "IPRL-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IPRL/failure/2023-03-31/Fri_Mar_31_16%3A10%3A55_2023/trajectory.h5?generation=1710757643444623",
+    "sha256": "35c3b8331bd3c9b16ecfe26c8d4591a8f587828ac3c0db587ee6faa802d8e1cb"
+  },
+  {
+    "file": "IPRL-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IPRL/failure/2023-03-31/Fri_Mar_31_16%3A23%3A48_2023/trajectory.h5?generation=1710757643535841",
+    "sha256": "b6c9d4e45d037011a8a614773a321759a253c9cc82cd24547aec2ca7362be53c"
+  },
+  {
+    "file": "IPRL-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IPRL/failure/2023-03-31/Fri_Mar_31_16%3A43%3A37_2023/trajectory.h5?generation=1710757643626670",
+    "sha256": "df83e4da0e7eb20a1e79b3204f81fec3c2a3f6b9009a873f58d426e051248e59"
+  },
+  {
+    "file": "IRIS-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IRIS/success/2023-03-02/Thu_Mar__2_14_57_27_2023/trajectory.h5?generation=1710758062635350",
+    "sha256": "02ae914433c15c714cf57fec0921b39af29b70f21a410d3762648c04d4cd552e"
+  },
+  {
+    "file": "IRIS-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IRIS/success/2023-03-02/Thu_Mar__2_14_57_40_2023/trajectory.h5?generation=1710758062732355",
+    "sha256": "9ec90ef73a828bd42bdb84ef148d814f60bc2d27743beb1417c14af7a6d75c60"
+  },
+  {
+    "file": "IRIS-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IRIS/success/2023-03-02/Thu_Mar__2_14_57_54_2023/trajectory.h5?generation=1710758062794852",
+    "sha256": "3eaa5e4e88b2b9bbcd4fb9dc66fac7a0ae5f6b0136986e32c648b9cc37364129"
+  },
+  {
+    "file": "IRIS-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IRIS/failure/2023-10-31/Tue_Oct_31_17%3A44%3A16_2023/trajectory.h5?generation=1710758051696250",
+    "sha256": "4332cd2003c3e63c7a754c8091c3ef7022e6d909f7f49f6d99a309d2b4e471e5"
+  },
+  {
+    "file": "IRIS-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IRIS/failure/2023-10-31/Tue_Oct_31_17%3A51%3A23_2023/trajectory.h5?generation=1710758051723254",
+    "sha256": "cc6d12f4718d6a211a72b879ac5a550be1ef6f373448d59cb51a9febc0a490e5"
+  },
+  {
+    "file": "IRIS-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/IRIS/failure/2023-10-31/Tue_Oct_31_17%3A51%3A37_2023/trajectory.h5?generation=1710758051757469",
+    "sha256": "a236b71fb069bdc491c00c364e1e224b3fa163237f2d712af5f567c65096a0b4"
+  },
+  {
+    "file": "PennPAL-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/PennPAL/success/2023-04-27/Thu_Apr_27_22%3A22%3A23_2023/trajectory.h5?generation=1710758441279528",
+    "sha256": "e74d732a1306dc6ffb621d8206b3e6839ac1f3a67f1485087922dc234394246c"
+  },
+  {
+    "file": "PennPAL-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/PennPAL/success/2023-04-27/Thu_Apr_27_22%3A22%3A54_2023/trajectory.h5?generation=1710758441295637",
+    "sha256": "4511cfa0ee5c2b186bae36c85dc1052d0228588dcdce615d1f7fc66eba76a599"
+  },
+  {
+    "file": "PennPAL-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/PennPAL/success/2023-04-27/Thu_Apr_27_22%3A23%3A35_2023/trajectory.h5?generation=1710758441295804",
+    "sha256": "9a60888cd405dcc11ea071952cb0b163305ea0ae887414bdc0da35d09fd74fda"
+  },
+  {
+    "file": "PennPAL-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/PennPAL/failure/2023-10-01/Sun_Oct__1_16%3A56%3A53_2023/trajectory.h5?generation=1710758433682036",
+    "sha256": "153e83ddafcd33096e36b86e034e8d095f7c7fc09a690ce7016ae4ace3a59d00"
+  },
+  {
+    "file": "PennPAL-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/PennPAL/failure/2023-10-01/Sun_Oct__1_17%3A00%3A10_2023/trajectory.h5?generation=1710758433728214",
+    "sha256": "a9242e6ccd794163aa4c07af21d839f195fff63cc74ff55f332b668feed225df"
+  },
+  {
+    "file": "PennPAL-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/PennPAL/failure/2023-10-01/Sun_Oct__1_17%3A10%3A45_2023/trajectory.h5?generation=1710758433797159",
+    "sha256": "f6ba9b5fe9295e77b1a006ab17ec7d1e9694c8ead5716ff09b9f3e7afdb4e4e7"
+  },
+  {
+    "file": "RAD-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAD/success/2023-08-31/Thu_Aug_31_13%3A55%3A38_2023/trajectory.h5?generation=1710758702074986",
+    "sha256": "598f6766d4ba40e416087c71cd907e3f2b1b02c49b4e675951f3f9197bc0cdfb"
+  },
+  {
+    "file": "RAD-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAD/success/2023-08-31/Thu_Aug_31_13%3A56%3A23_2023/trajectory.h5?generation=1710758702125851",
+    "sha256": "a096bf10771f4c1ea60a81685e7e23ce777db68f1f7a3aa28f424d028bd91f86"
+  },
+  {
+    "file": "RAD-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAD/success/2023-08-31/Thu_Aug_31_13%3A56%3A45_2023/trajectory.h5?generation=1710758702213648",
+    "sha256": "18916a93e550cd6db7bb22aef2a0f6606b98e37ca9fea9c3af51d7fde75e8da8"
+  },
+  {
+    "file": "RAD-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAD/failure/2023-08-31/Thu_Aug_31_13%3A55%3A59_2023/trajectory.h5?generation=1710758673690772",
+    "sha256": "dbf707ca9749a1e7f6a085197e64ff5d383521f240d940d5708ffc25d84957f3"
+  },
+  {
+    "file": "RAD-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAD/failure/2023-08-31/Thu_Aug_31_16%3A15%3A01_2023/trajectory.h5?generation=1710758673717537",
+    "sha256": "60862cdbbf64f7447e9fe1c7eb24a99970b02e54722843707be0d0e03bf5509f"
+  },
+  {
+    "file": "RAD-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAD/failure/2023-08-31/Thu_Aug_31_16%3A18%3A41_2023/trajectory.h5?generation=1710758673764983",
+    "sha256": "7b69981f500de3f3efe2b94f8995dfbe959635c52b122f06af6e210b2be0aec7"
+  },
+  {
+    "file": "RAIL-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAIL/success/2023-04-05/Wed_Apr__5_15%3A08%3A50_2023/trajectory.h5?generation=1710758932358549",
+    "sha256": "b5e9d3d61bbbf2702433b19bd01d7e0961ab77ecc69fcfc76e09adf6c023f26c"
+  },
+  {
+    "file": "RAIL-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAIL/success/2023-04-07/Fri_Apr__7_15%3A12%3A28_2023/trajectory.h5?generation=1710758932414336",
+    "sha256": "e4d6eb56df0ecf5ac26d18842e1aab046bfbb040cde2af0f0d047a767ab1d58e"
+  },
+  {
+    "file": "RAIL-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAIL/success/2023-04-07/Fri_Apr__7_15%3A14%3A01_2023/trajectory.h5?generation=1710758932501580",
+    "sha256": "dae12a8745d267bcf4e22622ab2015b036be3a5c0dd72402d6f155df2ba71272"
+  },
+  {
+    "file": "RAIL-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAIL/failure/2023-04-05/Wed_Apr__5_13%3A42%3A09_2023/trajectory.h5?generation=1710758756759037",
+    "sha256": "2065c02bfbb5acfface48dbe7c87e4e3d61594670002d4e2b6c29680dfdfbd01"
+  },
+  {
+    "file": "RAIL-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAIL/failure/2023-04-05/Wed_Apr__5_14%3A46%3A22_2023/trajectory.h5?generation=1710758756783099",
+    "sha256": "5d326e08d1d18c88a8c5cc1d0029d10e32152ec9722665d7d0333e3df4ef2de3"
+  },
+  {
+    "file": "RAIL-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RAIL/failure/2023-04-05/Wed_Apr__5_14%3A49%3A23_2023/trajectory.h5?generation=1710758756785016",
+    "sha256": "2771c0979b2c5def90808dd1357ca78b2484dde4d7b786bb82c007307ee14e01"
+  },
+  {
+    "file": "REAL-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/REAL/success/2023-04-06/Thu_Apr__6_14_26_59_2023/trajectory.h5?generation=1710759418048111",
+    "sha256": "b957775b8f6202747a7737a0299ef909f716a9df8f69952a0931f8467a057242"
+  },
+  {
+    "file": "REAL-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/REAL/success/2023-04-06/Thu_Apr__6_14_30_30_2023/trajectory.h5?generation=1710759418202373",
+    "sha256": "8a682dc55e4b28b211b6f405cee95cc1db4b1194045110f05489470874b3abf4"
+  },
+  {
+    "file": "REAL-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/REAL/success/2023-04-06/Thu_Apr__6_14_45_33_2023/trajectory.h5?generation=1710759418342868",
+    "sha256": "e0e8701c812382c58d70f9258c320e3664bf69b96c8723043b06d0a1f8e43fc5"
+  },
+  {
+    "file": "REAL-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/REAL/failure/2023-04-06/Thu_Apr__6_14_18_04_2023/trajectory.h5?generation=1710759320281511",
+    "sha256": "c10d098176967325ebdaccecc766260113922f48eb744e4c60b91d5ebe05755e"
+  },
+  {
+    "file": "REAL-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/REAL/failure/2023-04-06/Thu_Apr__6_14_21_39_2023/trajectory.h5?generation=1710759320294179",
+    "sha256": "3240d434a1d4729b6aeba2e39408162ce97eb84383021352c407a4aa3d8470b3"
+  },
+  {
+    "file": "REAL-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/REAL/failure/2023-04-06/Thu_Apr__6_14_32_28_2023/trajectory.h5?generation=1710759320332795",
+    "sha256": "aeec0047574ff80933f99ff17cda54d2f3c812d56c44b2869d8a76126de9a74f"
+  },
+  {
+    "file": "RPL-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RPL/success/2023-04-23/Sun_Apr_23_17%3A15%3A32_2023/trajectory.h5?generation=1710759740365212",
+    "sha256": "9f95c7cc954e2ad2323c3c1097c019ef0f0e36f0922d51b3b99157de1186e915"
+  },
+  {
+    "file": "RPL-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RPL/success/2023-04-23/Sun_Apr_23_17%3A18%3A41_2023/trajectory.h5?generation=1710759740452996",
+    "sha256": "ab4ababa3e77679d4a2a19d4e8291555b7e6ec2759c7bd97bf0c7ddee7374bc7"
+  },
+  {
+    "file": "RPL-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RPL/success/2023-04-23/Sun_Apr_23_17%3A19%3A35_2023/trajectory.h5?generation=1710759740612081",
+    "sha256": "aedc27aa3f77b1bfcbcab033d6b1ab5323feaa383ed0296c8fccd09771bd77ca"
+  },
+  {
+    "file": "RPL-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RPL/failure/2023-04-23/Sun_Apr_23_17%3A20%3A16_2023/trajectory.h5?generation=1710759704905618",
+    "sha256": "50471354656577d0d715e1940e64b4489b570c0cdbfe4b70b9f27e52cfa506d3"
+  },
+  {
+    "file": "RPL-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RPL/failure/2023-04-26/Wed_Apr_26_17%3A41%3A50_2023/trajectory.h5?generation=1710759705019215",
+    "sha256": "6a29620a95c27e3faacebf79f32da5b1fc8f51ed2aa012adc3d23bc1431d38ed"
+  },
+  {
+    "file": "RPL-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/RPL/failure/2023-04-26/Wed_Apr_26_17%3A45%3A58_2023/trajectory.h5?generation=1710759705061257",
+    "sha256": "2af83634b43076b739c35e33fd7aff6e4a11574440f3ba60d86b1edfd9be5a35"
+  },
+  {
+    "file": "TRI-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/TRI/success/2023-08-07/Mon_Aug__7_13%3A07%3A49_2023/trajectory.h5?generation=1710760005020014",
+    "sha256": "8755b8f1f3c67b1b70d66d4ad85b33ae308f9ee592c47120a37c09079f5b8985"
+  },
+  {
+    "file": "TRI-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/TRI/success/2023-08-07/Mon_Aug__7_13%3A08%3A25_2023/trajectory.h5?generation=1710760005072617",
+    "sha256": "6e46f2a558bd66eba1499701a305978168cabb4e188633e97dd58d1b2be58b6a"
+  },
+  {
+    "file": "TRI-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/TRI/success/2023-08-07/Mon_Aug__7_13%3A08%3A49_2023/trajectory.h5?generation=1710760005157784",
+    "sha256": "f7f7fa8e0ad3469d2ceee98267f9a86250e48362e20ccfbe58abb0262bdf48bd"
+  },
+  {
+    "file": "TRI-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/TRI/failure/2023-08-10/Thu_Aug_10_08%3A59%3A17_2023/trajectory.h5?generation=1710759897902315",
+    "sha256": "33f495327646503038aaad6d978bb57b9959ae2d2db950b3dfcae122bd2236d1"
+  },
+  {
+    "file": "TRI-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/TRI/failure/2023-08-10/Thu_Aug_10_09%3A02%3A46_2023/trajectory.h5?generation=1710759897945170",
+    "sha256": "a53762a47d420553d05b990e00da9a0483ee1889a4cd1ed3a309cc6f52053d17"
+  },
+  {
+    "file": "TRI-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/TRI/failure/2023-08-10/Thu_Aug_10_09%3A04%3A09_2023/trajectory.h5?generation=1710759897968332",
+    "sha256": "7872c8c2b2fdb3174d8cdf3c2a41a1f275b1de5c6b76f9cc01552c185e274cd5"
+  },
+  {
+    "file": "WEIRD-success-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/WEIRD/success/2023-11-07/Tue_Nov__7_19%3A29%3A35_2023/trajectory.h5?generation=1710761110888394",
+    "sha256": "f6078d81414d8b63b5bc9283ca13aca11c8ac4cbf281589b4fd60a92952848a8"
+  },
+  {
+    "file": "WEIRD-success-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/WEIRD/success/2023-11-07/Tue_Nov__7_19%3A33%3A23_2023/trajectory.h5?generation=1710761110911655",
+    "sha256": "935a1af1a68d97dbb2c54e6e73b1a539c427ff477909d8d3d1464329d7decf9f"
+  },
+  {
+    "file": "WEIRD-success-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/WEIRD/success/2023-11-13/Mon_Nov_13_18%3A16%3A02_2023/trajectory.h5?generation=1710761110948606",
+    "sha256": "f376e13eeae5bc8964ca8f2ccb67242c3fabd1e9a2942dacb546005899f5c3fe"
+  },
+  {
+    "file": "WEIRD-failure-0.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/WEIRD/failure/2023-11-13/Mon_Nov_13_18%3A22%3A10_2023/trajectory.h5?generation=1710761078341143",
+    "sha256": "cd470d44b224550f103b1c0158b502a8c50af878c2d4318a3115fe5ee9367786"
+  },
+  {
+    "file": "WEIRD-failure-1.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/WEIRD/failure/2023-11-13/Mon_Nov_13_18%3A22%3A51_2023/trajectory.h5?generation=1710761078385436",
+    "sha256": "d25b9718efce8e143760e01062c8601f40bc745fa623f2e8e3f0ef20feec2c0c"
+  },
+  {
+    "file": "WEIRD-failure-2.h5",
+    "source": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/WEIRD/failure/2023-11-13/Mon_Nov_13_18%3A27%3A26_2023/trajectory.h5?generation=1710761078464684",
+    "sha256": "76bee13d164401e73a9752991bb5cfa4152722c7217b407e298034746e70517d"
+  }
+]

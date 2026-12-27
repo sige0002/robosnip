@@ -1,8 +1,53 @@
 # RoboSnip
 
-**Find LeRobot episodes that point past the end of a video. Prove where the missing frames went.**
+**Check which camera frame went with each robot action.**
 
-[**Open the browser inspector**](https://sige0002.github.io/robosnip/) · [Verify private recordings offline](#repair-a-private-migration-offline) · [Scope and measurements](docs/browser.md) · [日本語](docs/ja.md)
+[**Compare DROID frames**](https://sige0002.github.io/robosnip/svo.html#25) · [Inspect LeRobot](https://sige0002.github.io/robosnip/) · [Replay four cameras](https://sige0002.github.io/robosnip/timing.html) · [日本語](docs/ja.md)
+
+One DROID recording has **193 robot rows and 193 frames**. Matching them by position gets **zero** image timestamps right. The image for row 25 is frame 26. That one-frame difference is 200 ms. In another recording, 331 same-index images started reading **after** the policy decision began.
+
+[![Clock comparison at HDF5 row 25. Frame 25 is 200 ms early. Frame 26 has the recorded timestamp.](docs/svo.png)](https://sige0002.github.io/robosnip/svo.html#25)
+
+Images from [DROID, Khazatsky et al.](https://arxiv.org/abs/2403.12945), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), extracted and reduced for comparison. These shifts occurred in two pilot camera files. The next **104 files had no confirmed shifts**. [Read the controls](bench/svo/).
+
+| What you have | What to run | What you get |
+| --- | --- | --- |
+| Raw DROID SVO and HDF5 | [`svo` and `take`](docs/svo.md) | Matched rows, video with its clock, or both eyes and robot values at a requested time |
+| A LeRobot v3 conversion | [`audit` and `review`](#verify-a-correction-before-using-it) | Out-of-bounds references and candidate fixes checked against original pixels |
+| Training input IDs and observation times | [`timing`](docs/timing.md) | Rows using late or unknown inputs, replacement IDs and the age cost per sensor |
+| A failure to share | [`clip`](#send-a-two-second-reproduction) | A self-contained replay you can open offline |
+
+## Get a DROID sample at ten seconds
+
+```sh
+python -m pip install 'robosnip[droid] @ git+https://github.com/sige0002/robosnip.git'
+robosnip take EPISODE --at-ms 10000 --within-ms 5 --out snapshot
+robosnip svo EPISODE --out checked --pixels --preview
+```
+
+Use an episode with `trajectory.h5` and `recordings/SVO/*.svo` or [download the 9.8 MB example](docs/svo.md#run-a-98-mb-example). There the first command returns robot row 91 at 9.999 s and camera frame 92. It refuses a skipped or unresolved action. Open `checked/index.html` to see both frame choices.
+
+The reader supports the observed legacy DROID `-11` HEVC layout. It copies raw stereo without re-encoding. `--pixels` verifies every decoded YUV sample. Use the SDK for rectification or depth. The new timestamps belong to the new MP4. We have no such verification for a separately distributed MP4.
+
+### Need eight frames at 4 Hz?
+
+On the [public release](bench/svo/#how-often-is-the-expected-filename-absent), 209,481 of 220,770 standard single-eye MP4s lack the timestamp JSON expected by the reader. We tested a separate 128-camera sample with those missing files. The median source recording spanned **4.24 times** its released video clock. Frame counts matched in every case.
+
+```sh
+robosnip take example --image 16787047:121 --step-ms 250 --count 8 --within-ms 50 --out clip
+```
+
+This [offline clip](docs/svo.md#sample-a-clip-on-the-image-clock) uses actual IMAGE times and returns the matching actions. On 24,356 shared starts with a 50 ms tolerance, the exported clock met the time grid on 24,285. The HDF5 prefix met it on 24,198. At 40 ms and 60 ms the counts tied. If you already have a verified image mapping and HDF5 clock, keep them. [See the five-way comparison and assumptions](bench/svo/#eight-images-at-4-hz).
+
+## Could the policy have seen those inputs?
+
+[Inspect a four-camera trace](https://sige0002.github.io/robosnip/timing.html) or [check your own CSV, Parquet, raw DROID or ROS 2 MCAP](docs/timing.md). The offline report separates capture, arrival and decision time. It shows the original IDs, unknown timing, alternative sets and how much older each stream gets.
+
+At the main budgets [ROS 2 covered as many ticks](bench/timing/ROS.md) as the joint search. A simple cache came close. Replaying the wrong inputs can matter even if validation loss looks good. In a [PushT experiment with synthetic timing](bench/training/), training with one-frame-ahead inputs reduced first-action error from 4.84 to 1.46, then achieved 0/640 successes with delayed observations. [Changing only runtime selection](bench/multistream/) hurt one policy too. Evaluate the whole pipeline before changing the join.
+
+## Inspect a LeRobot migration
+
+[Open the browser inspector](https://sige0002.github.io/robosnip/) · [Verify private recordings offline](#repair-a-private-migration-offline) · [Scope and measurements](docs/browser.md)
 
 Paste a public Hugging Face dataset ID, choose a local folder or open an `audit.json`. **Try wash_pan** runs a real scan of the pinned recording. The 63 saved findings are available immediately. Local folder data stays on the device.
 

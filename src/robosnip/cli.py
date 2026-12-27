@@ -12,6 +12,8 @@ from .audit import audit
 from .reader import capture
 from .report import check_source, load, trim, unpack, write
 from .review import review
+from .svo import command as svo_command
+from .timing import command as timing_command
 
 
 def _interval(value: str):
@@ -29,6 +31,8 @@ def parser():
         prog="robosnip", description="Check LeRobot video assignments and extract offline replays."
     )
     commands = p.add_subparsers(dest="cmd", required=True)
+    timing_command.configure(commands)
+    svo_command.configure(commands)
     demo = commands.add_parser("demo", help="generate and cut a synthetic dataset offline")
     clip = commands.add_parser("clip", help="create a self-contained HTML replay")
     clip.add_argument("dataset", help="local root or public Hugging Face owner/dataset")
@@ -147,6 +151,10 @@ def _save_json(path, result):
 
 
 def _run(args):
+    if args.cmd in {"svo", "take"}:
+        return svo_command.run(args)
+    if args.cmd == "timing":
+        return timing_command.run(args)
     if args.cmd in {"demo", "clip", "trim", "unpack", "audit"} and args.out.exists():
         raise FileExistsError(f"{args.out} already exists, choose a new --out")
     if args.cmd == "review":

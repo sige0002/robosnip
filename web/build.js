@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { build } from "esbuild";
 import { mkdir, copyFile, readFile, writeFile } from "node:fs/promises";
 await mkdir("dist", { recursive: true });
@@ -22,4 +23,14 @@ for (const name of [
 ])
   await copyFile("site/" + name, "dist/" + name);
 await copyFile("../docs/demo.html", "dist/demo.html");
+await copyFile("../docs/svo.html", "dist/svo.html");
 await writeFile("dist/licenses.txt", license + "\nhyparquet\n" + notice);
+
+execFileSync(process.env.PYTHON || "python", [
+  "../bench/timing/demo.py",
+  "dist/timing.html",
+]);
+await copyFile(
+  "../bench/timing/dual_sample/LICENSE",
+  "dist/timing-license.txt",
+);
